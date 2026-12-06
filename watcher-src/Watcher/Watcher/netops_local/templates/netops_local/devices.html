@@ -1,0 +1,28 @@
+{% extends "netops_local/base_netops.html" %}
+{% block heading %}الأجهزة{% endblock %}
+{% block actions %}<button class="btn p" onclick="startScan()">فحص جديد</button>{% endblock %}
+{% block content %}
+<section class="panel">
+  {% if devices %}
+  <table class="t">
+    <thead><tr><th>الجهاز</th><th>العنوان</th><th>المُصنّع</th><th>الطراز</th><th>MAC</th>
+      <th>الخادم</th><th>المنافذ</th><th>اكتُشف عبر</th><th></th></tr></thead>
+    <tbody>
+    {% for d in devices %}
+      <tr>
+        <td>{{ d.headline }}</td>
+        <td class="mono">{{ d.ip }}</td>
+        <td>{{ d.vendor|default:"—" }}</td>
+        <td>{{ d.model_name|default:"—" }}</td>
+        <td class="mono">{{ d.mac|default:"—" }}</td>
+        <td class="mono small">{{ d.server|default:"—" }}</td>
+        <td class="mono">{{ d.ports|join:" " }}</td>
+        <td class="small faint">{{ d.discovered_by|join:" · " }}</td>
+        <td><a class="btn t" href="/netops/devices/{{ d.id }}/">تقرير</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="faint">لا أجهزة.</p>{% endif %}
+</section>
+{% endblock %}

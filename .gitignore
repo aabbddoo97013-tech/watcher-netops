@@ -1,0 +1,9 @@
+node_modules/
+__pycache__/
+*.pyc
+*.sqlite3
+*.map
+.DS_Store
+watcher-src/Watcher/static/
+watcher-src/Watcher/Watcher/logs/
+watcher-src/Watcher/Watcher/data/

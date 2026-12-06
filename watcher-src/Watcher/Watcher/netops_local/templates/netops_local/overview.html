@@ -1,0 +1,78 @@
+{% extends "netops_local/base_netops.html" %}
+{% block title %}NetOps · Watcher{% endblock %}
+{% block heading %}NetOps — الشبكة المحلية{% endblock %}
+{% block actions %}
+  <button class="btn p" id="scanBtn" onclick="startScan()">ابدأ الفحص</button>
+  <a class="btn" href="/netops/threats/">CISA KEV</a>
+{% endblock %}
+{% block content %}
+{% if mode == 'auto' or mode == 'sample' %}
+<div class="panel" style="border-color:#57452A;background:#2A2620">
+  <b style="color:#E0A458">تقييم حتمي</b>
+  <span class="faint small"> — هذا المضيف ليس على شبكة خاصة، لذلك تعرض الوحدة نموذجاً ثابتاً
+  لشبكة مختبر (مؤشراته الحقيقية في حقول الاكتشاف). على شبكة محلية حقيقية يتم الفحص الفعلي تلقائياً.</span>
+</div>
+{% endif %}
+
+<section class="cards">
+  <div class="card"><div class="n">{{ device_count }}</div><div class="c">أجهزة على الشبكة</div></div>
+  <div class="card r"><div class="n">{{ exposed }}</div><div class="c">انكشاف موثق</div></div>
+  <div class="card b"><div class="n">{{ ports }}</div><div class="c">منفذاً مفتوحاً</div></div>
+  <div class="card a"><div class="n">{{ matches }}</div><div class="c">ثغرة CISA مطابقة</div></div>
+</section>
+
+<div class="panel" id="pw" hidden>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="pmeta"><span id="phase">…</span><span id="done"></span></div>
+  <pre class="log" id="log"></pre>
+</div>
+
+<section class="split">
+  <div class="panel">
+    <h2>آخر فحص</h2>
+    {% if last %}
+      <div class="kv"><span>النطاق</span><b class="mono">{{ last.subnet }}.0/24</b></div>
+      <div class="kv"><span>هذا المضيف</span><b class="mono">{{ last.self_ip }}</b></div>
+      <div class="kv"><span>البوابة</span><b class="mono">{{ last.gateway }}</b></div>
+      <div class="kv"><span>MAC</span><b class="mono">{{ last.mac }}</b></div>
+      <div class="kv"><span>الوقت</span><b>{{ last.started|date:"Y-m-d H:i" }}</b></div>
+      <a class="btn" style="margin-top:10px" href="/netops/api/scan/{{ last.id }}/export/">تصدير CSV</a>
+    {% else %}
+      <p class="faint">لا فحص بعد.</p>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <h2>قائمة CISA KEV</h2>
+    {% if kev.count %}
+      <div class="kv"><span>عدد الثغرات</span><b>{{ kev.count }}</b></div>
+      <div class="kv"><span>الإصدار</span><b class="mono">{{ kev.catalogVersion }}</b></div>
+      <div class="kv"><span>تاريخ النشر</span><b class="mono">{{ kev.dateReleased|slice:":10" }}</b></div>
+      <a class="btn" style="margin-top:10px" href="/netops/threats/">فتح اللوحة</a>
+    {% else %}
+      <p class="faint">لم تُنزَّل القائمة بعد — تُنزَّل تلقائياً عند أول فحص.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="panel">
+  <h2>أجهزة الشبكة</h2>
+  {% if devices %}
+  <table class="t">
+    <thead><tr><th>الجهاز</th><th>العنوان</th><th>المُصنّع</th><th>المنافذ</th><th>انكشاف</th><th></th></tr></thead>
+    <tbody>
+    {% for d in devices %}
+      <tr>
+        <td>{{ d.headline }}</td>
+        <td class="mono">{{ d.ip }}</td>
+        <td>{{ d.vendor|default:"—" }}</td>
+        <td class="mono">{{ d.ports|length }}</td>
+        <td>{% if d.exposed %}<span class="chip r">{{ d.exposed }}</span>{% else %}<span class="chip g">0</span>{% endif %}</td>
+        <td><a class="btn t" href="/netops/devices/{{ d.id }}/">تقرير</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="faint">لم يُكتشف شيء بعد.</p>{% endif %}
+</section>
+{% endblock %}

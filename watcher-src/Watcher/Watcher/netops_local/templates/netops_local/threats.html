@@ -1,0 +1,28 @@
+{% extends "netops_local/base_netops.html" %}
+{% block heading %}استخبارات التهديدات — CISA KEV{% endblock %}
+{% block content %}
+<section class="panel">
+  <form style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap" method="get">
+    <input class="sel" name="q" value="{{ q }}" placeholder="بحث: CVE، مُصنّع، منتج…" style="min-width:220px">
+    <button class="btn">تصفية</button>
+    <span class="faint small" style="align-self:center">{{ total }} نتيجة ·
+      {% if meta.catalogVersion %}إصدار {{ meta.catalogVersion }}{% endif %}</span>
+  </form>
+  <table class="t">
+    <thead><tr><th>CVE</th><th>المُصنّع</th><th>المنتج</th><th>الوصف</th><th>أُضيفت</th><th>فدية</th><th>الاستحقاق</th></tr></thead>
+    <tbody>
+    {% for v in rows %}
+      <tr>
+        <td class="mono">{{ v.cveID }}</td>
+        <td>{{ v.vendorProject }}</td>
+        <td class="small">{{ v.product }}</td>
+        <td class="small faint">{{ v.vulnerabilityName|truncatechars:85 }}</td>
+        <td class="mono small">{{ v.dateAdded }}</td>
+        <td>{% if v.knownRansomwareCampaignUse == 'Known' %}<span class="chip r">نعم</span>{% endif %}</td>
+        <td class="mono small">{{ v.dueDate }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
