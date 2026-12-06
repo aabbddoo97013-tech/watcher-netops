@@ -1,0 +1,68 @@
+{% extends "netops_local/base_netops.html" %}
+{% block heading %}② الهندسة العكسية{% endblock %}
+{% block content %}
+<section class="panel">
+  <form class="form" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="file" name="sample" required>
+    <button class="btn on" type="submit">حلّل الملف</button>
+  </form>
+  <p class="fine">تحليل <b>ساكن</b> فقط: لا تنفيذ ولا تشغيل للملف. يعمل على PE وELF وdex وأي حاوية.
+  الحد 12 ميغابايت. الملف يُقرأ في الذاكرة ولا يُخزَّن.</p>
+  {% if error %}<p class="bad">{{ error }}</p>{% endif %}
+  {% if result %}
+  <h3 style="margin:16px 0 8px">الملف: <span class="mono">{{ name }}</span></h3>
+  <div class="kv">
+    <b>النوع</b><span>{{ result.kind }}</span>
+    <b>الحجم</b><span class="mono">{{ result.hashes.size }} بايت</span>
+    <b>الإنتروبيا</b><span class="mono {% if result.hashes.entropy > 7.2 %}warn{% endif %}">{{ result.hashes.entropy }} / 8.0 {% if result.hashes.entropy > 7.2 %}— يشير إلى ضغط أو تشفير{% endif %}</span>
+    <b>SHA-256</b><span class="mono">{{ result.hashes.sha256 }}</span>
+    <b>SHA-1</b><span class="mono">{{ result.hashes.sha1 }}</span>
+    <b>MD5</b><span class="mono">{{ result.hashes.md5 }}</span>
+  </div>
+
+  {% if result.pe.ok %}
+  <h3 style="margin:18px 0 8px">رأس PE</h3>
+  <div class="kv">
+    <b>المعمارية</b><span>{{ result.pe.machine }}</span>
+    <b>نقطة الدخول</b><span class="mono">{{ result.pe.entry_point }}</span>
+    <b>قاعدة التحميل</b><span class="mono">{{ result.pe.image_base }}</span>
+    <b>النظام الفرعي</b><span>{{ result.pe.subsystem }}</span>
+    <b>مكتبة</b><span>{{ result.pe.dll|yesno:"نعم,لا" }}</span>
+    <b>مؤشر حزم</b><span class="{% if result.pe.packed_hint %}warn{% else %}ok{% endif %}">{{ result.pe.packed_hint|yesno:"قسم عالي الإنتروبيا,لا مؤشر واضح" }}</span>
+  </div>
+  <table class="t" style="margin-top:10px">
+    <thead><tr><th>القسم</th><th>العنوان</th><th>الحجم</th><th>الإنتروبيا</th><th></th></tr></thead>
+    <tbody>{% for s in result.pe.sections %}
+      <tr><td class="mono">{{ s.name }}</td><td class="mono">{{ s.vaddr }}</td><td class="mono">{{ s.raw }}</td>
+      <td class="mono">{{ s.entropy }}</td>
+      <td>{% if s.suspicious %}<span class="chip a">عالي</span>{% else %}<span class="chip g">طبيعي</span>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% endif %}
+
+  {% if result.elf.ok %}
+  <h3 style="margin:18px 0 8px">رأس ELF</h3>
+  <div class="kv">
+    <b>الفئة</b><span>{{ result.elf.class }}</span>
+    <b>النوع</b><span>{{ result.elf.type }}</span>
+    <b>البايت</b><span>{{ result.elf.endian }}</span>
+  </div>
+  {% endif %}
+
+  {% if result.indicators %}
+  <h3 style="margin:18px 0 8px">مؤشرات في السلاسل النصية</h3>
+  <table class="t"><thead><tr><th>الكلمة</th><th>عدد</th><th>أمثلة</th></tr></thead><tbody>
+    {% for i in result.indicators %}
+      <tr><td class="mono">{{ i.keyword }}</td><td class="mono">{{ i.count }}</td>
+      <td class="small mono">{{ i.examples|join:" · " }}</td></tr>
+    {% endfor %}
+  </tbody></table>
+  {% endif %}
+
+  <h3 style="margin:18px 0 8px">سلاسل ({{ result.strings_total }})</h3>
+  <pre class="dump">{% for s in result.strings_sample %}{{ s }}
+{% endfor %}</pre>
+  {% endif %}
+</section>
+{% endblock %}

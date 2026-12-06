@@ -106,6 +106,14 @@ pre.ev{background:#151412;border:1px solid var(--hair);border-radius:6px;padding
 .pmeta{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);margin-top:8px}
 .log{background:#151412;border-radius:6px;padding:10px;font-size:10px;color:var(--faint);
   direction:ltr;text-align:left;max-height:150px;overflow:auto;margin-top:10px}
+.form{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.form input[type=text],.form input[type=url],.form input[type=file]{background:#151412;border:1px solid var(--hair);
+  color:var(--fg);border-radius:8px;padding:10px 12px;font-size:13px;min-width:260px;flex:1}
+.kv{display:grid;grid-template-columns:180px 1fr;gap:6px 14px;font-size:12px}
+.kv b{color:var(--faint);font-weight:500}
+.ok{color:#66c08a}.bad{color:#e06c5b}.warn{color:#e0b354}
+pre.dump{background:#151412;border-radius:8px;padding:12px;font-size:11px;direction:ltr;text-align:left;
+  overflow:auto;max-height:340px;color:#A8C7B8;white-space:pre-wrap;word-break:break-all}
 .fine{font-size:10px;color:var(--faint);margin-top:14px;line-height:1.7}
 /* Inside Watcher's own page (iframe, ?embed=1): hide the duplicated rail and the brand,
    the module keeps Watcher's sidebar, header and session around it. */
@@ -135,6 +143,16 @@ input.sel{background:#151412;border:1px solid var(--hair);color:var(--fg);
     <a href="/netops/devices/">الأجهزة</a>
     <a href="/netops/exposure/">الانكشاف</a>
     <a href="/netops/threats/">استخبارات التهديدات</a>
+
+    <div class="sec">الأقسام الخمسة</div>
+    <a class="{% if section == 'malware' %}on{% endif %}" href="/netops/malware/">① تحليل البرمجيات الخبيثة</a>
+    <a class="{% if section == 'reversing' %}on{% endif %}" href="/netops/reversing/">② الهندسة العكسية</a>
+    <a class="{% if section == 'osint' %}on{% endif %}" href="/netops/osint/">③ OSINT</a>
+    <a class="{% if section == 'forensics' %}on{% endif %}" href="/netops/forensics/">④ الأدلة الجنائية</a>
+    <a class="{% if section == 'webapp' %}on{% endif %}" href="/netops/webapp/">⑤ أمن تطبيقات الويب</a>
+
+    <div class="sec">الجسر</div>
+    <a class="{% if section == 'remote' %}on{% endif %}" href="/netops/remote/">الهاتف ← المنصة</a>
 
     <div class="foot">
       {% if kev.count %}KEV: {{ kev.count }} · {{ kev.catalogVersion }}{% else %}KEV: لم تُنزَّل{% endif %}<br>

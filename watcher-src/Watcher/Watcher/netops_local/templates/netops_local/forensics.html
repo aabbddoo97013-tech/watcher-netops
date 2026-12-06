@@ -1,0 +1,32 @@
+{% extends "netops_local/base_netops.html" %}
+{% block heading %}④ الأدلة الجنائية الرقمية{% endblock %}
+{% block content %}
+<section class="panel">
+  <form class="form" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="file" name="sample" required>
+    <button class="btn on" type="submit">استخرج البصمات</button>
+  </form>
+  <p class="fine">بصمات MD5/SHA-1/SHA-256 + النوع الحقيقي من الترويسة + الإنتروبيا + السلاسل القابلة للقراءة.
+  يُستهلك الملف في الذاكرة فقط، ولا يُحفظ في قاعدة البيانات.</p>
+  {% if error %}<p class="bad">{{ error }}</p>{% endif %}
+  {% if result %}
+  <div class="kv" style="margin-top:14px">
+    <b>اسم الملف</b><span class="mono">{{ result.name }}</span>
+    <b>النوع الحقيقي</b><span>{{ result.kind }}</span>
+    <b>نوع التصريح</b><span class="small">{{ result.content_type }}</span>
+    <b>الحجم</b><span class="mono">{{ result.size }} بايت</span>
+    <b>الإنتروبيا</b><span class="mono">{{ result.entropy }}</span>
+    <b>MD5</b><span class="mono">{{ result.md5 }}</span>
+    <b>SHA-1</b><span class="mono">{{ result.sha1 }}</span>
+    <b>SHA-256</b><span class="mono">{{ result.sha256 }}</span>
+    <b>وقت التحليل</b><span class="mono">{{ result.analysed_at }}</span>
+  </div>
+  <h3 style="margin:18px 0 8px">سلاسل قابلة للقراءة</h3>
+  <pre class="dump">{% for s in result.strings %}{{ s }}
+{% endfor %}</pre>
+  <p class="fine">احتفظ بالبصمة ووقت التحليل كسجل دليل. الاستعلام عن البصمة في قسم
+  <a href="/netops/malware/">تحليل البرمجيات الخبيثة</a> يُكمل الصورة.</p>
+  {% endif %}
+</section>
+{% endblock %}

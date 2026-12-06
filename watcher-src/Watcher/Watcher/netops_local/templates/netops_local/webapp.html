@@ -1,0 +1,61 @@
+{% extends "netops_local/base_netops.html" %}
+{% block heading %}⑤ أمن تطبيقات الويب{% endblock %}
+{% block content %}
+<section class="panel">
+  <form class="form" method="get" action="/netops/webapp/">
+    <input type="url" name="url" placeholder="https://example.com" value="{{ url|default:'' }}" required>
+    <button class="btn on" type="submit">افحص</button>
+  </form>
+  <p class="fine">فحص قراءة فقط على تطبيق <b>تملكه أو مصرّح لك بفحصه</b>: ترويسات الأمان، الشهادة،
+  الكوكيز، CORS، ومسارات شائعة يُنسى تقييدها. لا حقن ولا تجاوز ولا استغلال.</p>
+  {% if error %}<p class="bad">{{ error }}</p>{% endif %}
+  {% if result %}
+  {% with p=result.posture %}
+  <div class="kv" style="margin-top:14px">
+    <b>العنوان</b><span class="mono">{{ p.url }}</span>
+    <b>الحالة</b><span class="mono">{{ p.status|default:"—" }}</span>
+    <b>الخادم</b><span class="mono small">{{ p.server }}</span>
+    <b>X-Powered-By</b><span class="mono small">{{ p.powered_by }}</span>
+    <b>العنوان الظاهر</b><span class="small">{{ p.title }}</span>
+    {% if p.tls.ok %}
+    <b>TLS</b><span class="mono">{{ p.tls.version }} · {{ p.tls.cipher }}</span>
+    <b>جهة الإصدار</b><span class="small">{{ p.tls.issuer.organizationName }}</span>
+    <b>صلاحية الشهادة</b><span class="mono">{{ p.tls.not_after }}</span>
+    {% else %}<b>TLS</b><span class="bad">{{ p.tls.reason }}</span>{% endif %}
+  </div>
+
+  <h3 style="margin:18px 0 8px">ترويسات الأمان</h3>
+  <table class="t"><thead><tr><th>الترويسة</th><th>الحالة</th><th>القيمة</th></tr></thead><tbody>
+    {% for c in p.checks %}
+    <tr><td class="mono">{{ c.header }}</td>
+      <td>{% if c.present %}<span class="chip g">موجودة</span>{% else %}<span class="chip r">غائبة</span>{% endif %}</td>
+      <td class="small mono">{{ c.value|default:"—" }}</td></tr>
+    {% endfor %}
+  </tbody></table>
+
+  <h3 style="margin:18px 0 8px">الكوكيز و CORS</h3>
+  {% if p.cookies %}
+  <table class="t"><thead><tr><th>الكوكي</th><th>Secure</th><th>HttpOnly</th><th>SameSite</th></tr></thead><tbody>
+    {% for c in p.cookies %}
+    <tr><td class="small mono">{{ c.raw }}</td>
+      <td>{{ c.secure|yesno:"✓,✗" }}</td><td>{{ c.httponly|yesno:"✓,✗" }}</td><td>{{ c.samesite|yesno:"✓,✗" }}</td></tr>
+    {% endfor %}
+  </tbody></table>
+  {% else %}<p class="faint">لا كوكيز على هذا الطلب.</p>{% endif %}
+  {% if p.cors.weak %}<p class="bad">⚠ CORS مفتوح للجميع مع إرسال الاعتماد — ثغرة شائعة.</p>
+  {% else %}<p class="fine">Access-Control-Allow-Origin: {{ p.cors.allow_origin|default:"—" }}</p>{% endif %}
+
+  <h3 style="margin:18px 0 8px">مسارات شائعة</h3>
+  <table class="t"><thead><tr><th>المسار</th><th>الرمز</th><th>الحجم</th><th>الحكم</th></tr></thead><tbody>
+    {% for x in result.paths %}
+    <tr><td class="mono">{{ x.path }}</td><td class="mono">{{ x.status }}</td><td class="mono">{{ x.length }}</td>
+      <td>{% if x.verdict == 'مكشوف' %}<span class="chip r">مكشوف</span>{% elif x.verdict == 'محمي' %}<span class="chip g">محمي</span>{% else %}<span class="chip a">{{ x.verdict }}</span>{% endif %}</td></tr>
+    {% endfor %}
+  </tbody></table>
+
+  <h3 style="margin:18px 0 8px">robots.txt</h3>
+  <pre class="dump">{{ p.robots }}</pre>
+  {% endwith %}
+  {% endif %}
+</section>
+{% endblock %}

@@ -265,3 +265,106 @@ def api_export(request, pk):
                 f.check_id if f else "", f.state if f else "", f'"{f.title if f else ""}"',
             ]) + "\n")
     return resp
+
+
+# ------------------------------------------------------------------ الأقسام الخمسة
+from netops_local import verticals  # noqa: E402
+
+
+def _vctx(request, section, extra=None):
+    ctx = {"page": "netops", "section": section, "mode": scan.mode(),
+           "kev": feeds.kev_cached_only()[1], "embed": _embed(request),
+           "result": None, "error": ""}
+    if extra:
+        ctx.update(extra)
+    return ctx
+
+
+def malware(request):
+    ctx = _vctx(request, "malware")
+    q = request.POST.get("sha256") or request.GET.get("sha256") or ""
+    if q:
+        ctx["sha256"] = q.strip().lower()
+        r = verticals.hash_lookup(ctx["sha256"])
+        if r.get("ok"):
+            ctx["result"] = r
+        else:
+            ctx["error"] = r.get("reason", "تعذّر الاستعلام")
+    return render(request, "netops_local/malware.html", ctx)
+
+
+def reversing(request):
+    ctx = _vctx(request, "reversing")
+    payload = None
+    if request.method == "POST" and request.FILES.get("sample"):
+        f = request.FILES["sample"]
+        if f.size > 12_000_000:
+            ctx["error"] = "الحد 12 ميغابايت — اقتطع جزءاً من الملف"
+        else:
+            payload = f.read()
+    elif (request.GET.get("use") == "path"):
+        import os
+        path = (request.GET.get("path") or "").strip()
+        if path and os.path.isfile(path) and os.path.getsize(path) <= 12_000_000:
+            payload = open(path, "rb").read()
+        else:
+            ctx["error"] = "مسار غير صالح أو أكبر من 12 ميغابايت"
+    if payload:
+        ctx["result"] = verticals.analyse_bytes(payload)
+        ctx["name"] = request.FILES["sample"].name if request.FILES.get("sample") else request.GET.get("path", "")
+    return render(request, "netops_local/reversing.html", ctx)
+
+
+def osint(request):
+    ctx = _vctx(request, "osint")
+    q = (request.POST.get("domain") or request.GET.get("domain") or "").strip().lower()
+    if q:
+        q = q.replace("https://", "").replace("http://", "").split("/")[0]
+        ctx["domain"] = q
+        ctx["result"] = {
+            "dns": verticals.dns_records(q),
+            "rdap": verticals.rdap(q),
+            "ct": verticals.crtsh(q),
+        }
+    return render(request, "netops_local/osint.html", ctx)
+
+
+def forensics(request):
+    ctx = _vctx(request, "forensics")
+    if request.method == "POST" and request.FILES.get("sample"):
+        f = request.FILES["sample"]
+        if f.size > 12_000_000:
+            ctx["error"] = "الحد 12 ميغابايت"
+        else:
+            data = f.read()
+            import datetime as _dt
+            ctx["result"] = {
+                "name": f.name, "kind": verticals.file_kind(data), **verticals.digests(data),
+                "content_type": f.content_type, "uploaded": f.size,
+                "analysed_at": _dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                "strings": verticals.strings(data)[:80],
+            }
+    return render(request, "netops_local/forensics.html", ctx)
+
+
+def webapp(request):
+    ctx = _vctx(request, "webapp")
+    q = (request.POST.get("url") or request.GET.get("url") or "").strip()
+    if q:
+        base = q if q.startswith("http") else "https://" + q
+        try:
+            ctx["result"] = {
+                "posture": verticals.web_posture(base),
+                "paths": verticals.exposed_paths(base),
+            }
+            ctx["url"] = base
+        except Exception as exc:  # noqa: BLE001
+            ctx["error"] = str(exc)
+    return render(request, "netops_local/webapp.html", ctx)
+
+
+def remote(request):
+    """صفحة الجسر: تُفتح على الهاتف (WebView) ليتصل بمنصة Watcher على الشبكة."""
+    return render(request, "netops_local/remote.html",
+                  {"page": "netops", "section": "remote", "mode": scan.mode(),
+                   "kev": feeds.kev_cached_only()[1], "embed": _embed(request)})

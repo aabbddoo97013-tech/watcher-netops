@@ -1,0 +1,36 @@
+{% extends "netops_local/base_netops.html" %}
+{% block heading %}③ استخبارات المصادر المفتوحة (OSINT){% endblock %}
+{% block content %}
+<section class="panel">
+  <form class="form" method="get" action="/netops/osint/">
+    <input type="text" name="domain" placeholder="example.com" value="{{ domain|default:'' }}" required>
+    <button class="btn on" type="submit">اجمع</button>
+  </form>
+  <p class="fine">مصادر عامة فقط: DNS مباشر · RDAP لتسجيل النطاق · سجلات الشهادات من crt.sh.</p>
+  {% if result %}
+  <h3 style="margin:16px 0 8px">DNS — {{ domain }}</h3>
+  <div class="kv">
+    {% for rtype, vals in result.dns.items %}
+      <b>{{ rtype }}</b><span class="mono small">{{ vals|join:"<br>"|safe }}</span>
+    {% endfor %}
+  </div>
+  <h3 style="margin:18px 0 8px">تسجيل النطاق (RDAP)</h3>
+  {% if result.rdap.ok %}
+  <div class="kv">
+    <b>المعرّف</b><span class="mono">{{ result.rdap.handle }}</span>
+    <b>الحالة</b><span class="mono small">{{ result.rdap.status|join:" · " }}</span>
+    {% for k, v in result.rdap.events.items %}<b>{{ k }}</b><span class="mono">{{ v }}</span>{% endfor %}
+    <b>خوادم الأسماء</b><span class="mono small">{{ result.rdap.nameservers|join:" · " }}</span>
+    {% for e in result.rdap.entities %}<b>جهة ({{ e.roles|join:"," }})</b><span class="small">{{ e.name|default:"—" }}</span>{% endfor %}
+  </div>
+  {% else %}<p class="bad">{{ result.rdap.reason }}</p>{% endif %}
+
+  <h3 style="margin:18px 0 8px">سجلات الشهادات (crt.sh)</h3>
+  {% if result.ct.ok %}
+    <p class="fine">{{ result.ct.certs }} شهادة · <b>{{ result.ct.count }}</b> اسم فريد داخل النطاق.</p>
+    <pre class="dump">{{ result.ct.names|join:"
+" }}</pre>
+  {% else %}<p class="bad">{{ result.ct.reason }}</p>{% endif %}
+  {% endif %}
+</section>
+{% endblock %}

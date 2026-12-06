@@ -15,10 +15,6 @@ python3 -m pip install --quiet -r requirements.txt || echo "  (بعض الحزم
 echo "→ تهيئة قاعدة البيانات"
 python3 manage.py migrate --noinput
 
-echo "→ إنشاء حساب الدخول إن لم يكن موجوداً"
-DJANGO_SUPERUSER_PASSWORD="${NETOPS_PASSWORD:-NetOps2026!}" python3 manage.py createsuperuser --noinput \
-  --username "${NETOPS_ADMIN:-admin}" --email admin@watcher.local 2>/dev/null || true
-
 echo "→ جمع ملفات الواجهة"
 python3 manage.py collectstatic --noinput >/dev/null 2>&1 || true
 

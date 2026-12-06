@@ -16,4 +16,11 @@ urlpatterns = [
     path("api/device/<int:pk>/recheck/", views.api_recheck, name="api_recheck"),
     path("api/kev/refresh/", views.api_kev_refresh, name="api_kev"),
     path("api/ingest/", views.api_ingest, name="api_ingest"),
+    # الأقسام الخمسة
+    path("malware/", views.malware, name="malware"),
+    path("reversing/", views.reversing, name="reversing"),
+    path("osint/", views.osint, name="osint"),
+    path("forensics/", views.forensics, name="forensics"),
+    path("webapp/", views.webapp, name="webapp"),
+    path("remote/", views.remote, name="remote"),
 ]
