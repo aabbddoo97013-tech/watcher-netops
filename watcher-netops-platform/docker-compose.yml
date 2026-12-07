@@ -1,0 +1,15 @@
+services:
+  watcher-netops:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      DB_ENGINE: django.db.backends.sqlite3
+      NETOPS_MODE: auto
+      DJANGO_ALLOW_ANY_HOST: "True"
+    volumes:
+      - watcher-data:/data
+    restart: unless-stopped
+
+volumes:
+  watcher-data:

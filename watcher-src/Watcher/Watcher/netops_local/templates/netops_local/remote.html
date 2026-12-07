@@ -1,0 +1,36 @@
+{% extends "netops_local/base_netops.html" %}
+{% block heading %}جسر الهاتف → المنصة{% endblock %}
+{% block content %}
+<section class="panel">
+  <p class="fine">اكتب عنوان منصة Watcher التي تعمل على حاسوبك أو على Render، ثم اضغط «اختبر».
+  يُحفظ العنوان في هذا المتصفح، ويُفتح داخل التطبيق مباشرة.</p>
+  <form class="form" id="f" onsubmit="return false;">
+    <input type="url" id="u" placeholder="http://192.168.1.10:9200" required>
+    <button class="btn on" type="button" onclick="probe()">اختبر</button>
+    <button class="btn" type="button" onclick="go()">افتح المنصة</button>
+  </form>
+  <p id="res" class="fine"></p>
+  <p class="fine" id="hint"></p>
+</section>
+<script>
+const KEY='netops_remote';
+const inp=document.getElementById('u'), res=document.getElementById('res'), hint=document.getElementById('hint');
+const saved=localStorage.getItem(KEY); if(saved){inp.value=saved;}
+function norm(v){v=v.trim(); if(!/^https?:\\/\\//.test(v)) v='http://'+v; return v.replace(/\\/+$/,'');}
+function probe(){
+  const base=norm(inp.value);
+  res.textContent='جارٍ الاختبار…';
+  fetch(base+'/netops/api/scan/',{method:'GET',mode:'cors'})
+    .then(r=>{res.className='ok';res.textContent='✓ وصلنا: HTTP '+r.status+' — '+
+      (base.indexOf('https')===0?'منصة سحابية':'منصة محلية على شبكتك');})
+    .catch(()=>{res.className='bad';
+      res.textContent='✗ لم نصل. تأكد أن المنصة تعمل، وأن الهاتف على نفس الشبكة، وأن DJANGO_ALLOW_ANY_HOST=True';});
+  localStorage.setItem(KEY,base);
+}
+function go(){
+  const base=norm(inp.value); localStorage.setItem(KEY,base);
+  location.href=base+'/netops/';
+}
+if(!saved){hint.textContent='مثال محلي: http://192.168.1.10:9200 · مثال سحابي: https://watcher-netops-xxxx.onrender.com';}
+</script>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "netops_local/base_netops.html" %}
+{% block heading %}{{ device.headline }} — {{ device.ip }}{% endblock %}
+{% block actions %}
+  <button class="btn" onclick="recheck({{ device.id }}, this)">إعادة الفحص</button>
+  <a class="btn" href="/netops/devices/">كل الأجهزة</a>
+{% endblock %}
+{% block content %}
+<section class="split">
+  <div class="panel">
+    <h2>البطاقة</h2>
+    <div class="kv"><span>الاسم</span><b>{{ device.name|default:"—" }}</b></div>
+    <div class="kv"><span>الطراز</span><b>{{ device.model_name|default:"—" }}</b></div>
+    <div class="kv"><span>المُصنّع</span><b>{{ device.vendor|default:"—" }}</b></div>
+    <div class="kv"><span>MAC</span><b class="mono">{{ device.mac|default:"—" }}</b></div>
+    <div class="kv"><span>الخادم</span><b class="mono small">{{ device.server|default:"—" }}</b></div>
+    <div class="kv"><span>اكتُشف عبر</span><b class="small">{{ device.discovered_by|join:" · " }}</b></div>
+    <div class="kv"><span>المنافذ</span><b class="mono">{{ device.ports|join:" " }}</b></div>
+    {% if device.web_port %}<div class="kv"><span>منفذ الويب</span><b class="mono">{{ device.web_port }}</b></div>{% endif %}
+  </div>
+
+  <div class="panel">
+    <h2>مطابقة CISA KEV</h2>
+    {% if matches %}
+      <p class="faint small">{{ matches|length }} ثغرة مستغلة فعلياً تخصّ مُصنّع هذا الجهاز —
+      المطابقة بالاسم المنشور وليست إثباتاً لإصداره.</p>
+      {% for m in matches %}
+      <div class="row">
+        <div>
+          <div class="cve">{{ m.cve }}{% if m.product_match %} <span class="chip a">مطابقة طراز</span>{% endif %}</div>
+          <div class="t1">{{ m.name|truncatechars:90 }}</div>
+          <div class="t2">{{ m.vendor }} · {{ m.product }}{% if m.epss %} · EPSS {{ m.epss }}%{% endif %}</div>
+        </div>
+        <div class="chip">{{ m.date_added }}</div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="faint">لا تطابق مسجّل لهذا الجهاز.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="panel">
+  <h2>تقرير الانكشاف والدليل</h2>
+  {% for f in findings %}
+  <div class="finding {{ f.state }}">
+    <div class="fh">
+      <span class="chip {% if f.state == 'exposed' %}r{% elif f.state == 'protected' %}g{% else %}a{% endif %}">{{ f.get_state_display }}</span>
+      <b>{{ f.title }}</b>
+      <span class="mono faint">{{ f.check_id }}</span>
+    </div>
+    <div class="fd">{{ f.detail }}</div>
+    {% if f.evidence %}<pre class="ev">{{ f.evidence }}</pre>{% endif %}
+  </div>
+  {% empty %}
+  <p class="faint">لم يُجرَ فحص انكشاف على هذا الجهاز.</p>
+  {% endfor %}
+  <p class="fine">كل نتيجة مأخوذة من استجابة الجهاز نفسه. لم تُجرَّب أي كلمة سر ولم يُكتب أي شيء على الجهاز.</p>
+</section>
+{% endblock %}

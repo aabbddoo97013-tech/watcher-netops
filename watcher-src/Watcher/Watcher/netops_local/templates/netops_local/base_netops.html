@@ -1,0 +1,202 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}NetOps · Watcher{% endblock %}</title>
+<link rel="shortcut icon" href="{% static 'img/favicon.ico' %}" type="image/x-icon">
+<style>
+/* Watcher's own palette, so the module does not look bolted on. */
+:root{
+  --bg:#1C1B19; --bg2:#242320; --panel:#26251F; --hair:#3A3833;
+  --fg:#E8E4DC; --faint:#9A958A; --accent:#D97757; --accent2:#C96442;
+  --green:#7FB069; --red:#D96C6C; --amber:#E0A458; --blue:#7BA7C7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font-family:"Inter",-apple-system,"Segoe UI",Tahoma,system-ui,sans-serif;font-size:14px}
+.shell{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+@media(max-width:860px){.shell{grid-template-columns:1fr}.rail{display:none!important}}
+
+.rail{background:var(--bg2);border-left:1px solid var(--hair);padding:18px 0;
+  display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.rail .brand{padding:0 18px 16px;border-bottom:1px solid var(--hair);margin-bottom:10px}
+.rail .eye{font-size:22px;color:var(--accent);line-height:1}
+.rail .name{font-size:17px;font-weight:600;letter-spacing:.02em;margin-top:4px}
+.rail .sub{font-size:10px;color:var(--faint);margin-top:2px}
+.rail a{display:flex;align-items:center;gap:9px;padding:9px 18px;color:var(--faint);
+  text-decoration:none;font-size:13px;border-right:2px solid transparent}
+.rail a:hover{background:var(--panel);color:var(--fg)}
+.rail a.on{background:var(--panel);color:var(--fg);border-right-color:var(--accent)}
+.rail .sec{padding:14px 18px 4px;font-size:9px;letter-spacing:.18em;color:#6E6A62}
+.rail .foot{margin-top:auto;padding:14px 18px;border-top:1px solid var(--hair);
+  font-size:10px;color:var(--faint);line-height:1.7}
+
+.main{min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 22px;border-bottom:1px solid var(--hair);background:var(--bg2);flex-wrap:wrap}
+.top h1{font-size:15px;margin:0;font-weight:600}
+.top .actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.btn{background:var(--panel);border:1px solid var(--hair);color:var(--fg);
+  padding:7px 13px;border-radius:6px;font-size:12px;cursor:pointer;
+  text-decoration:none;display:inline-block;font-family:inherit}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#1C1B19;font-weight:600}
+.btn.p:hover{background:var(--accent2);color:#1C1B19}
+.btn.t{padding:3px 8px;font-size:11px}
+.btn.on{border-color:var(--accent);color:var(--accent)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;
+  padding:18px 22px 0}
+.card{background:var(--panel);border:1px solid var(--hair);border-radius:8px;
+  padding:14px 16px;position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;inset-block-start:0;inset-inline-start:0;
+  width:100%;height:2px;background:var(--accent)}
+.card.g::after{background:var(--green)}.card.r::after{background:var(--red)}
+.card.b::after{background:var(--blue)}.card.a::after{background:var(--amber)}
+.card .n{font-size:30px;font-weight:700;line-height:1}
+.card .c{font-size:10px;color:var(--faint);margin-top:6px}
+
+.panel{background:var(--panel);border:1px solid var(--hair);border-radius:8px;
+  padding:16px 18px;margin:18px 22px}
+.panel h2{font-size:13px;margin:0 0 12px;color:var(--accent);font-weight:600}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:0}
+@media(max-width:960px){.split{grid-template-columns:1fr}.panel{margin:12px}}
+
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;
+  border-bottom:1px dashed var(--hair);font-size:12px}
+.kv span{color:var(--faint)}
+
+table.t{width:100%;border-collapse:collapse;font-size:12px}
+table.t th{text-align:right;font-size:10px;color:var(--faint);font-weight:600;
+  padding:8px 6px;border-bottom:1px solid var(--hair);white-space:nowrap}
+table.t td{padding:9px 6px;border-bottom:1px solid #302E29;vertical-align:middle}
+table.t tr:hover td{background:#2B2A25}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;direction:ltr;text-align:right}
+.faint{color:var(--faint)}.small{font-size:11px}
+
+.chip{display:inline-block;font-size:10px;padding:2px 8px;border-radius:4px;
+  background:var(--bg2);border:1px solid var(--hair);color:var(--faint);white-space:nowrap}
+.chip.r{color:var(--red);border-color:#5A3232}
+.chip.g{color:var(--green);border-color:#3A5233}
+.chip.a{color:var(--amber);border-color:#57452A}
+
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;
+  border-bottom:1px solid #302E29}
+.row .t1{font-size:12px}
+.row .t2{font-size:10px;color:var(--faint);margin-top:3px}
+.cve{font-family:ui-monospace,monospace;font-size:11px;color:var(--accent)}
+
+.finding{background:#22211D;border:1px solid var(--hair);border-radius:8px;
+  padding:12px 14px;margin-bottom:10px}
+.finding.exposed{border-right:3px solid var(--red)}
+.finding.protected{border-right:3px solid var(--green)}
+.finding.warning{border-right:3px solid var(--amber)}
+.finding.unavailable{border-right:3px solid var(--hair)}
+.fh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px}
+.fd{font-size:11px;color:var(--faint);margin:8px 0}
+pre.ev{background:#151412;border:1px solid var(--hair);border-radius:6px;padding:10px;
+  font-size:10px;color:#A8C7B8;direction:ltr;text-align:left;overflow-x:auto;
+  white-space:pre-wrap;word-break:break-all;max-height:280px;margin:0}
+
+.bar{height:5px;background:#151412;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--amber));
+  transition:width .3s}
+.pmeta{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);margin-top:8px}
+.log{background:#151412;border-radius:6px;padding:10px;font-size:10px;color:var(--faint);
+  direction:ltr;text-align:left;max-height:150px;overflow:auto;margin-top:10px}
+.form{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.form input[type=text],.form input[type=url],.form input[type=file]{background:#151412;border:1px solid var(--hair);
+  color:var(--fg);border-radius:8px;padding:10px 12px;font-size:13px;min-width:260px;flex:1}
+.kv{display:grid;grid-template-columns:180px 1fr;gap:6px 14px;font-size:12px}
+.kv b{color:var(--faint);font-weight:500}
+.ok{color:#66c08a}.bad{color:#e06c5b}.warn{color:#e0b354}
+pre.dump{background:#151412;border-radius:8px;padding:12px;font-size:11px;direction:ltr;text-align:left;
+  overflow:auto;max-height:340px;color:#A8C7B8;white-space:pre-wrap;word-break:break-all}
+.fine{font-size:10px;color:var(--faint);margin-top:14px;line-height:1.7}
+/* Inside Watcher's own page (iframe, ?embed=1): hide the duplicated rail and the brand,
+   the module keeps Watcher's sidebar, header and session around it. */
+body.embed .rail{display:none}
+body.embed .shell{grid-template-columns:1fr}
+body.embed .main{padding:4px 18px 24px}
+input.sel{background:#151412;border:1px solid var(--hair);color:var(--fg);
+  border-radius:6px;padding:7px 10px;font-size:12px}
+</style>
+</head>
+<body class="{% if embed %}embed{% endif %}">
+<div class="shell">
+  <aside class="rail">
+    <div class="brand">
+      <div class="eye">◉</div>
+      <div class="name">Watcher</div>
+      <div class="sub">Threat Intelligence &amp; Hunting</div>
+    </div>
+
+    <div class="sec">WATCHER</div>
+    <a href="/">Overview</a>
+    <a href="/threats_watcher">Threats Watcher</a>
+    <a href="/cyber_watch">Cyber Watch</a>
+
+    <div class="sec">NETOPS</div>
+    <a class="{% if page == 'netops' %}on{% endif %}" href="/netops/">نظرة عامة</a>
+    <a href="/netops/devices/">الأجهزة</a>
+    <a href="/netops/exposure/">الانكشاف</a>
+    <a href="/netops/threats/">استخبارات التهديدات</a>
+
+    <div class="sec">الأقسام الخمسة</div>
+    <a class="{% if section == 'malware' %}on{% endif %}" href="/netops/malware/">① تحليل البرمجيات الخبيثة</a>
+    <a class="{% if section == 'reversing' %}on{% endif %}" href="/netops/reversing/">② الهندسة العكسية</a>
+    <a class="{% if section == 'osint' %}on{% endif %}" href="/netops/osint/">③ OSINT</a>
+    <a class="{% if section == 'forensics' %}on{% endif %}" href="/netops/forensics/">④ الأدلة الجنائية</a>
+    <a class="{% if section == 'webapp' %}on{% endif %}" href="/netops/webapp/">⑤ أمن تطبيقات الويب</a>
+
+    <div class="sec">الجسر</div>
+    <a class="{% if section == 'remote' %}on{% endif %}" href="/netops/remote/">الهاتف ← المنصة</a>
+
+    <div class="foot">
+      {% if kev.count %}KEV: {{ kev.count }} · {{ kev.catalogVersion }}{% else %}KEV: لم تُنزَّل{% endif %}<br>
+      {{ mode|default:"" }} · قراءة فقط
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <h1>{% block heading %}NetOps{% endblock %}</h1>
+      <div class="actions">{% block actions %}{% endblock %}</div>
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script>
+function startScan(){
+  const b=document.getElementById('scanBtn'); if(b){b.disabled=true;b.textContent='جارٍ الفحص…';}
+  const w=document.getElementById('pw'); if(w) w.hidden=false;
+  fetch('/netops/api/scan/',{method:'POST'}).then(r=>r.json()).then(d=>{
+    if(!d.ok){alert(d.error||'تعذّر بدء الفحص');if(b){b.disabled=false;b.textContent='ابدأ الفحص';}return;}
+    poll(d.scan_id);
+  }).catch(e=>{alert('خطأ: '+e);});
+}
+function poll(id){
+  const t=setInterval(()=>{
+    fetch('/netops/api/scan/'+id+'/status/').then(r=>r.json()).then(s=>{
+      const bar=document.getElementById('bar'),ph=document.getElementById('phase'),
+            dn=document.getElementById('done'),lg=document.getElementById('log');
+      if(bar)bar.style.width=Math.round(s.done/254*100)+'%';
+      if(ph)ph.textContent=({discovery:'اكتشاف mDNS · SSDP · ONVIF',sweep:'مسح المنافذ',
+        exposure:'فحص الانكشاف ومطابقة CISA',idle:'انتهى'})[s.phase]||s.phase;
+      if(dn)dn.textContent=s.done+'/254 · '+s.devices+' جهازاً · '+s.exposed+' انكشاف';
+      if(lg&&s.log){lg.textContent=s.log.join('\n');lg.scrollTop=1e6;}
+      if(s.finished&&!s.running){clearInterval(t);setTimeout(()=>location.reload(),800);}
+    }).catch(()=>{});
+  },1200);
+}
+function recheck(id,b){
+  if(b){b.disabled=true;b.textContent='جارٍ…';}
+  fetch('/netops/api/device/'+id+'/recheck/',{method:'POST'}).then(r=>r.json())
+    .then(()=>location.reload()).catch(()=>{});
+}
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

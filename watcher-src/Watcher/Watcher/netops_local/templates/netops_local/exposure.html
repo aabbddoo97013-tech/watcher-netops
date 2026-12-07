@@ -1,0 +1,29 @@
+{% extends "netops_local/base_netops.html" %}
+{% block heading %}الانكشاف{% endblock %}
+{% block actions %}
+  <a class="btn {% if not filter %}on{% endif %}" href="/netops/exposure/">الكل</a>
+  <a class="btn {% if filter == 'exposed' %}on{% endif %}" href="?state=exposed">مكشوف</a>
+  <a class="btn {% if filter == 'protected' %}on{% endif %}" href="?state=protected">محمي</a>
+  <a class="btn {% if filter == 'warning' %}on{% endif %}" href="?state=warning">تحذير</a>
+{% endblock %}
+{% block content %}
+<section class="panel">
+  {% if findings %}
+  <table class="t">
+    <thead><tr><th>الحالة</th><th>الفحص</th><th>الجهاز</th><th>العنوان</th><th>النوع</th><th></th></tr></thead>
+    <tbody>
+    {% for f in findings %}
+      <tr>
+        <td><span class="chip {% if f.state == 'exposed' %}r{% elif f.state == 'protected' %}g{% else %}a{% endif %}">{{ f.get_state_display }}</span></td>
+        <td class="mono">{{ f.check_id }}</td>
+        <td>{{ f.device.headline }}</td>
+        <td class="mono">{{ f.device.ip }}</td>
+        <td class="small">{{ f.title }}</td>
+        <td><a class="btn t" href="/netops/devices/{{ f.device.id }}/">الدليل</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="faint">لا نتائج.</p>{% endif %}
+</section>
+{% endblock %}

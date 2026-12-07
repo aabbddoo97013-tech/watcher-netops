@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: watcher-netops
+    runtime: docker
+    dockerfilePath: ./watcher-netops-platform/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /netops/
+    envVars:
+      - key: DB_ENGINE
+        value: django.db.backends.sqlite3
+      - key: DB_NAME
+        value: /data/db.sqlite3
+      - key: NETOPS_MODE
+        value: auto
+      - key: DJANGO_ALLOW_ANY_HOST
+        value: "True"
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: PORT
+        value: "8080"
+    disk:
+      name: watcher-data
+      mountPath: /data
+      sizeGB: 1

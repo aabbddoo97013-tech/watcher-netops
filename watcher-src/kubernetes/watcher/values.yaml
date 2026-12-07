@@ -1,0 +1,236 @@
+## Global
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+## Watcher (Django app + React frontend via whitenoise)
+watcher:
+  image:
+    repository: ghcr.io/thalesgroup-cert/watcher
+    tag: ""            # defaults to Chart.appVersion
+    pullPolicy: IfNotPresent
+  replicas: 1
+  resources: {}
+  service:
+    port: 9002
+
+## SearxNG — metasearch engine used by data_leak
+searxng:
+  enabled: true
+  image:
+    repository: searxng/searxng
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  replicas: 1
+  resources: {}
+  service:
+    port: 8080
+  ## Secret key for SearxNG's HMAC signing (required, generate with: openssl rand -hex 32)
+  secretKey: ""
+  ## Extra env vars to pass to the SearxNG container
+  extraEnv: {}
+
+## Screenshot service — a headless browser that takes the screenshots of monitored pages, data leaks and domains.
+## The image is published with every release. To use your own build, set image.repository after
+## docker build -t <registry>/watcher-screenshotter:4.1.0 screenshotter, and push it. enabled: false switches the screenshots off.
+screenshotter:
+  enabled: true
+  image:
+    repository: ghcr.io/thalesgroup-cert/watcher-screenshotter
+    tag: ""            # defaults to Chart.appVersion
+    pullPolicy: IfNotPresent
+  service:
+    port: 8080
+  ## To leave from another address, e.g. a dedicated proxy: http://proxy.example:3128
+  proxy: ""
+  ## Accept invalid certificates (a proxy that inspects TLS, expired or self-signed pages)
+  ignoreHttpsErrors: false
+  userAgent: ""
+  maxHeight: 6000
+  loadTimeout: 30
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+  ## Only Watcher may reach it, and it may only reach the internet (not the cluster nor the company network)
+  networkPolicy:
+    enabled: true
+    privateRanges:
+      - 10.0.0.0/8
+      - 172.16.0.0/12
+      - 192.168.0.0/16
+      - 169.254.0.0/16
+      - 127.0.0.0/8
+
+## CertStream — Certificate Transparency WebSocket stream
+certstream:
+  enabled: true
+  image:
+    repository: 0rickyy0/certstream-server-go
+    tag: "v1.8.2"
+    pullPolicy: IfNotPresent
+  replicas: 1
+  resources: {}
+  service:
+    port: 8080
+
+## Local AI — llama.cpp downloads a small model (about 500 MB) at the first start
+llm:
+  enabled: true
+  image:
+    repository: ghcr.io/ggml-org/llama.cpp
+    tag: server
+    pullPolicy: IfNotPresent
+  model: "Qwen/Qwen2.5-0.5B-Instruct-GGUF:Q4_K_M"
+  resources: {}
+  persistence:
+    enabled: true
+    size: 2Gi
+    storageClass: ""
+
+## Bitnami MySQL subchart — https://github.com/bitnami/charts/tree/main/bitnami/mysql
+mysql:
+  enabled: true
+  architecture: standalone
+  auth:
+    database: db_watcher
+    username: watcher
+    password: ""        # required — set a strong password
+    rootPassword: ""    # required — set a strong root password
+  image:
+    tag: "8.0"
+  primary:
+    persistence:
+      enabled: true
+      size: 8Gi
+
+## Optional TLS bundle (certfile + keyfile + rootCA) — used by Watcher for HTTPS client connections
+## Set each field to the base64-encoded PEM content, or leave empty to skip.
+tlsBundle:
+  certfile: ""
+  keyfile: ""
+  rootcafile: ""
+
+## Django core settings
+django:
+  ## DJANGO_SECRET_KEY — auto-generated and stable across upgrades if left empty
+  secretKey: ""
+  ## CONNECTORS_ENCRYPTION_KEY — Fernet key for connector credential storage; auto-generated if empty
+  connectorsEncryptionKey: ""
+  debug: "False"
+  ## ALLOWED_HOSTS — comma-separated list appended to the default [0.0.0.0, 127.0.0.1, localhost]
+  ## Set at minimum to the ingress hostname.
+  allowedHosts: ""
+  ## CSRF_TRUSTED_ORIGINS — single hostname (scheme is added automatically, e.g. "watcher.example.com")
+  csrfTrustedOrigins: ""
+
+## Timezone (TZ env var)
+tz: "Europe/Paris"
+
+## Log level (TRACE_LEVEL)
+traceLevel: "INFO"
+
+## Authentication
+auth:
+  ## LOGIN_MODE: form_only | sso_only | both
+  loginMode: "form_only"
+  ldap:
+    serverUri: ""
+    bindDn: ""
+    bindPassword: ""
+    baseDn: ""
+    filter: "(uid=%(user)s)"
+    verifySsl: "False"
+  oidc:
+    companyName: ""
+    clientId: ""
+    clientSecret: ""
+    authorizationEndpoint: ""
+    tokenEndpoint: ""
+    userEndpoint: ""
+    jwksEndpoint: ""
+    issuer: ""
+    createUser: "True"
+
+## Email / SMTP
+smtp:
+  server: ""
+  port: 25
+  useTLS: ""
+  useSSL: ""
+  user: ""
+  password: ""
+  from: ""
+  subjectTagSiteMonitoring: "INCIDENT"
+  emailClassification: "Internal"
+
+## UI / branding
+ui:
+  watcherUrl: ""
+  watcherLogo: ""
+  githubLogo: ""
+  helpButtonLabel: "API Docs"
+  helpButtonUrl: "/api/docs/"
+
+## HTTP proxy (passed to requests inside the app)
+proxy:
+  httpProxy: ""
+  httpsProxy: ""
+  noProxy: ""
+
+## Connector: TheHive
+thehive:
+  url: ""
+  verifySsl: ""
+  key: ""
+  customField: "watcher-id"
+  emailSender: "watcher@watcher.com"
+  tags: "Watcher,Impersonation,Malicious Domain,Typosquatting"
+
+## Connector: MISP
+misp:
+  url: ""
+  verifySsl: ""
+  key: ""
+  ticketingUrl: ""
+  tags: "Watcher,Impersonation,Malicious Domain,Typosquatting,tlp:amber"
+
+## Connector: Slack
+slack:
+  apiToken: ""
+  channel: ""
+
+## Connector: Citadel
+citadel:
+  apiToken: ""
+  roomId: ""
+  url: ""
+
+## Threat intelligence feed overrides (all have working public defaults)
+cyberWatch:
+  cveApiUrl: ""
+  ransomwareGroupsUrl: ""
+  ransomwareVictimsUrl: ""
+  ransomlookGroupsUrl: ""
+  ransomlookRecentUrl: ""
+  ransomlookActorsUrl: ""
+
+## Weekly summary / breaking news
+weeklyNews:
+  summaryDay: "Monday"
+  summaryHour: "09:30"
+  breakingNewsThreshold: 15
+
+## Ingress
+ingress:
+  enabled: true
+  className: ""
+  host: ""       # e.g. watcher.example.com
+  annotations: {}
+  tls:
+    secretName: ""  # leave empty to disable TLS on the ingress
+
+## Extra arbitrary env vars injected into the Watcher container (escape hatch)
+extraEnv: {}
