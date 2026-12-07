@@ -1,34 +1,22 @@
-# NetOps · BLACK OPS — Mobile Recon Suite · GoNative
+# NetOps · BLACK OPS — Professional Audit Suite
 
-Professional cyber ops suite **inside the NetOps Android app** — Black Ops classified aesthetic.
+## Download — v3.20 AuditReport
 
-## Download — v3.19 GoNative
-
-**[NetOps-3.19-GoNative.apk](../../releases/latest)** · release `netops-3.19-gonative`
+**[NetOps-3.20-AuditReport.apk](../../releases/latest)** · release `netops-3.20-auditreport`
 
 ```
-SHA-256: 8302d86bd40ebf6d3d838eed33374e8084f222e63cdc7d5d3879c3120f057766
+SHA-256: e9cd71dff128802d7da6f0b386219037b0e64225d75428d8cf04d0e0e1feb6d1
 ```
 
-## What's new in 3.19 — native Go engine
+## What's new in 3.20 — professional engagement layer
 
-A real **Go binary** ships inside the APK (`lib/arm64-v8a/libnetops_go.so`) and is executed natively:
+- **🎯 Engagement Scope** — contract allowlist (IP/CIDR), strict mode fail-closed
+- **📋 Audit Report** — auto-records every op with severity (HIGH/MEDIUM/LOW/INFO)
+- **HTML report** — executive summary, findings with evidence, recommendations
+- **JSON export** + text share for deliverables
+- Scope gate on every scan (Go + Java): out-of-contract targets are refused when strict
 
-| Subcommand | What it does |
-|------------|--------------|
-| `scan` / `ports` | Concurrent TCP connect scan (common ports or custom ranges) |
-| `http` | Status, security headers, title, redirects |
-| `dns` | A/AAAA/MX/NS/TXT/CNAME |
-| `banner` | Service banner grab |
-| `tls` | Cert subject/issuer/SAN/days-left/cipher |
-| `onvif` | WS-Discovery + HTTP device service probe (cameras) |
-| `rtsp` | OPTIONS/DESCRIBE against camera paths (no auth bypass) |
-
-### Integration
-- `DeviceOps` device cards → chips call `ProSuite.goFirst()`
-- Go runs first when packaged; Java tools remain as fallback
-- `extractNativeLibs=true` so the binary lands in `nativeLibraryDir` and is executable
+Authorized testing only — reporting & hardening, no exploitation.
 
 ### Stack
-- BLACK OPS restyle (v3.17) + DeviceOps fused cards (v3.18) + **GoNative engine (v3.19)**
-- ProSuite / HackSuite / OSINT / web / crypto (Java) still available
+BLACK OPS UI · DeviceOps cards · GoNative engine · ProSuite/Java tools · **AuditReport**
