@@ -28,3 +28,16 @@ Two roles in one APK (OpsCenter → WORKSPACE):
 - No silent install · no permission bypass · no worm
 
 Authorized admin of devices you own / have written permission.
+
+## v4.3 — LAN SEND (consent install)
+
+- **`LanShare`** — إرسال الوكيل على الشبكة:
+  - كشف أجهزة وكيل على `:8873`
+  - **دعوة** → نافذة موافقة تظهر **على شاشة الجهاز الهدف**، عند القبول يعود رمز الاقتران ويتصل التحكم تلقائياً
+  - **صفحة تثبيت** محلية (`:8890`) + رابط GitHub للتنزيل الطوعي
+- **`AgentHost /api/invite`** — يستقبل الدعوة ويعرض الاتصال والقبول/الرفض (45 ثانية)
+- حدود Android معلنة في الواجهة: لا نافذة تثبيت قسرية على هاتف غريب
+
+`📤 إرسال الوكيل` في OpsCenter → WORKSPACE.
+
+SHA256: `a1ba97ae7673f8746743b687b20a13ec798f23736efed886346a93530318b8a8`
