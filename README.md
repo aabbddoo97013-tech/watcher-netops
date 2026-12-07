@@ -1,45 +1,27 @@
-# NetOps · FULL APP RESTYLE (BLACK OPS) · BLACK OPS — Mobile Recon Suite
+# NetOps · BLACK OPS — Mobile Recon Suite · DeviceOps
 
-Professional cyber ops suite **inside the NetOps Android app** — Black Ops classified aesthetic (pure black + gold clearance + terminal green) spy UI.
+Professional cyber ops suite **inside the NetOps Android app** — Black Ops classified aesthetic (pure black + gold clearance + terminal green).
 
-## Download
-**Full app restyle:** every button, dialog, layout and theme — pure black + gold + terminal green.
+## Download — v3.18 DeviceOps
 
-**[NetOps-3.18-FullRestyle.apk](../../releases/latest)** · release `netops-3.15-watcher`
+**[NetOps-3.18-DeviceOps.apk](../../releases/latest)** · release `netops-3.18-deviceops`
 
 ```
-SHA-256: 0707aff30072de0a087772c5cb96854241dc21f247429dccaea8294d68fe22b1
+SHA-256: 772e9924bfbfdb951f483a503d1d32476be4d5563d84f12c0bdf4a161314a8a8
 ```
 
-## What's inside (classes2.dex)
+## What's new in 3.18 — tools fused into device cards
 
-### Live tools (real results — sockets / free APIs / device sensors)
-| Category | Tools |
-|----------|-------|
-| **Network** | Port scan+banner, DNS (DoH A/MX/NS/TXT/CAA), traceroute/ping, **crt.sh** subdomains, **Shodan InternetDB**, IP geo+RDAP, **NVD CVE**, **Wayback**, local net scan |
-| **Web** | Content discovery, Nikto-class audit, Nuclei-class templates, headers+tech, TLS cert, admin finder, sensitive files (.git/.env), SQLi detect, XSS reflect, open-redirect/CORS/CRLF, WPScan-class, robots/sitemap, HTTP repeater, default-creds probe |
-| **WiFi/BLE/Device** | Live WiFi scan, WiFi security audit, live BLE scanner, device fingerprint, installed apps, network interfaces |
-| **Crypto** | Hash ID/calc/crack (embedded wordlist), password gen+strength, B64/URL/HEX/ROT13 codec, AES/HMAC/JWT, **HIBP** pwned-password (k-anonymity) |
-| **OSINT** | Email+MX+gravatar, username multi-site, phone country, search dorks |
-| **Full** | FULL RECON chain |
+When a device appears on the same LAN, its **card itself** now carries the tools:
 
-### Pro Tool Guide (in-app, no omission)
-ADB, scrcpy, Magisk, LSPosed, Frida, Objection, checkra1n, Metasploit, Havoc, Sliver, Mythic, Cobalt Strike, Nmap, Masscan, Wireshark, Bettercap, Responder, Impacket, NetExec, BloodHound, Rubeus, Kerbrute, Mimikatz, LinPEAS, WinPEAS, Burp, ZAP, SQLmap, ffuf, Gobuster, Dirsearch, Nikto, Nuclei, WPScan, XSStrike, Dalfox, httpx, Subfinder, Amass, Aircrack-ng, Wifite, Kismet, HackRF, RTL-SDR, URH, Ubertooth, btlejack, Osmocom, Flipper Zero, Hashcat, John, Hydra, Medusa, Patator, Ghidra, IDA, radare2, rizin, Cutter, x64dbg, Volatility, Shodan, Censys, Maltego, theHarvester, Recon-ng, SpiderFoot, GoPhish, PCILeech, PhishWatch, SIPVicious + methodology.
+- **⚡ تحكم** — smart control button that picks SSH / VNC / Telnet / ADB / SMB / RDP / Web / RTSP by open ports (opens the real activity with proper extras)
+- **⬢ أدوات الجهاز · مدمجة** — horizontal chip row on every device card:
+  🔍 فحص شامل · 🌐 أمن الويب · 📂 مسارات · 🔐 TLS · 🛡️ Nikto · 💉 ثغرات · 🔑 افتراضي · 📡 منافس · 🕵️ Shodan · 🌍 Geo · 🧬 بصمة
+- Each chip runs the **real** ProSuite backend (live sockets / free APIs) against **that device's IP**, results in an intel-feed dialog
+- No more separate tool menus for device work — the flow is: **discover → card → control/scan**
 
-## UI
-WATCHER-style: deep navy `#0A0E14` + live teal `#00D4AA`, stat cards, category sections, terminal console.
+## Stack (classes.dex + classes2.dex)
 
-## Build
-```bash
-javac -encoding UTF-8 -source 8 -target 8 -cp android.jar -d classes src/com/ownkit/netops/*.java
-(cd classes && zip -qr ../prosuite.jar .)
-java -cp r8.jar com.android.tools.r8.D8 --release --min-api 24 --output dex prosuite.jar
-# apktool b → inject classes2.dex → uber-apk-signer --allowResign
-```
-
-## Install
-Uninstall old NetOps → install APK → button **🥷 BLACK OPS**.
-
-versionCode **34** · versionName **3.18** · multidex · v2/v3 signed (debug keystore).
-
-Authorized testing only.
+- BLACK OPS restyle v3.17 base (pure #050506 + gold #c9a227 + terminal green)
+- DeviceOps fused control layer (new)
+- ProSuite / HackSuite / OSINT / web / crypto modules
