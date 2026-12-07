@@ -1,63 +1,43 @@
-# NetOps ProSuite — Mobile Recon Suite (APK)
+# NetOps · WATCHER PRO — Mobile Recon Suite
 
-Professional mobile reconnaissance / pentest helper suite built into the NetOps Android app.
+Professional cyber ops suite **inside the NetOps Android app** — WATCHER-style dark/teal spy UI.
+
+## Download
+**[NetOps-3.15-Watcher.apk](../../releases/latest)** · release `netops-3.15-watcher`
+
+```
+SHA-256: fb7d2f345e857538ff35a3572c69dc2f09192059ea6a434bf8deea8e5250e481
+```
 
 ## What's inside (classes2.dex)
 
-### HackSuite (from 3.13)
-- Full port scan 1–65535 + service fingerprint
-- NVD CVE lookup
-- Web tech fingerprint
-- Sensitive path scan (~90 paths)
-- TLS certificate check
-- Service exposure (Redis/Mongo/ES/Docker/MQTT/ADB)
-- Default credential checks (23 pairs + FTP anon + HTTP Basic)
-- WiFi audit (read-only)
-- All-in-one fullscan
+### Live tools (real results — sockets / free APIs / device sensors)
+| Category | Tools |
+|----------|-------|
+| **Network** | Port scan+banner, DNS (DoH A/MX/NS/TXT/CAA), traceroute/ping, **crt.sh** subdomains, **Shodan InternetDB**, IP geo+RDAP, **NVD CVE**, **Wayback**, local net scan |
+| **Web** | Content discovery, Nikto-class audit, Nuclei-class templates, headers+tech, TLS cert, admin finder, sensitive files (.git/.env), SQLi detect, XSS reflect, open-redirect/CORS/CRLF, WPScan-class, robots/sitemap, HTTP repeater, default-creds probe |
+| **WiFi/BLE/Device** | Live WiFi scan, WiFi security audit, live BLE scanner, device fingerprint, installed apps, network interfaces |
+| **Crypto** | Hash ID/calc/crack (embedded wordlist), password gen+strength, B64/URL/HEX/ROT13 codec, AES/HMAC/JWT, **HIBP** pwned-password (k-anonymity) |
+| **OSINT** | Email+MX+gravatar, username multi-site, phone country, search dorks |
+| **Full** | FULL RECON chain |
 
-### ProSuite (new in 3.14)
-Native equivalents + operator guide for pro tooling:
+### Pro Tool Guide (in-app, no omission)
+ADB, scrcpy, Magisk, LSPosed, Frida, Objection, checkra1n, Metasploit, Havoc, Sliver, Mythic, Cobalt Strike, Nmap, Masscan, Wireshark, Bettercap, Responder, Impacket, NetExec, BloodHound, Rubeus, Kerbrute, Mimikatz, LinPEAS, WinPEAS, Burp, ZAP, SQLmap, ffuf, Gobuster, Dirsearch, Nikto, Nuclei, WPScan, XSStrike, Dalfox, httpx, Subfinder, Amass, Aircrack-ng, Wifite, Kismet, HackRF, RTL-SDR, URH, Ubertooth, btlejack, Osmocom, Flipper Zero, Hashcat, John, Hydra, Medusa, Patator, Ghidra, IDA, radare2, rizin, Cutter, x64dbg, Volatility, Shodan, Censys, Maltego, theHarvester, Recon-ng, SpiderFoot, GoPhish, PCILeech, PhishWatch, SIPVicious + methodology.
 
-| Tool | In-app capability |
-|------|-------------------|
-| ffuf / Gobuster / Dirsearch | `dirbrute` — content discovery (~400 paths, 32 threads) |
-| Nikto | `nikto` — web server audit (methods, headers, info leaks, dangerous files) |
-| Nuclei | `nuclei` — template-style vulnerability checks (XSS, CVE patterns, exposure) |
-| WPScan | `wpscan` — WordPress enumeration + version/vuln hints |
-| SQLmap | `sqli` — error-based SQLi **detection only** (no data extraction) |
-| Hashcat / John | `hash` — hash identifier with john/hashcat modes |
-| Burp / ZAP | `http` — raw HTTP request repeater |
-| Full guide | `guide` — install & usage for Metasploit, BloodHound, Mimikatz, LinPEAS/WinPEAS, Ghidra/IDA, radare2, John, Hashcat, ZAP, Burp, SQLmap, ffuf, Gobuster, Nikto, WPScan, Responder, CME, Impacket, Wireshark, Aircrack-ng, GoPhish + methodology |
-
-Heavyweight desktop tools (Metasploit, BloodHound, Mimikatz, Ghidra, etc.) ship as an in-app **Kali/Termux usage guide** — they cannot run inside a non-rooted Android app. Detection-only for SQLi; no exploit payloads.
+## UI
+WATCHER-style: deep navy `#0A0E14` + live teal `#00D4AA`, stat cards, category sections, terminal console.
 
 ## Build
-
 ```bash
-# requires: JDK 8+, android.jar (API 34), apktool, r8/D8, uber-apk-signer
-javac -encoding UTF-8 -source 8 -target 8 -cp android.jar -d classes \
-  src/com/ownkit/netops/HackSuite.java src/com/ownkit/netops/ProSuite.java
+javac -encoding UTF-8 -source 8 -target 8 -cp android.jar -d classes src/com/ownkit/netops/*.java
 (cd classes && zip -qr ../prosuite.jar .)
 java -cp r8.jar com.android.tools.r8.D8 --release --min-api 24 --output dex prosuite.jar
-# copy dex/classes.dex -> apktool-out/classes2.dex
-# patch MainActivity.smali (see smali-patches/)
-java -jar apktool.jar b apktool-out -o unsigned.apk
-zip -j unsigned.apk classes2.dex
-java -jar uber-apk-signer.jar -a unsigned.apk -o signed --allowResign
+# apktool b → inject classes2.dex → uber-apk-signer --allowResign
 ```
 
 ## Install
+Uninstall old NetOps → install APK → button **🥷 WATCHER PRO**.
 
-1. Uninstall any previous NetOps build (signature differs from original).
-2. Install `NetOps-3.14-ProSuite.apk`.
-3. Open app → button **PRO RECON** (after HackSuite).
+versionCode **32** · versionName **3.15** · multidex · v2/v3 signed (debug keystore).
 
-## Version
-
-- versionCode **31**, versionName **3.14**
-- multidex: `classes.dex` (app) + `classes2.dex` (HackSuite + ProSuite)
-- signed (debug keystore, v2/v3)
-
-## License / use
-
-Authorized testing only. You are responsible for compliance with local law.
+Authorized testing only.
