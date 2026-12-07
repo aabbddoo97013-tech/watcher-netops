@@ -1,23 +1,30 @@
 # NetOps · NOCTURNE PRO
 
-## Download — v4.1 ScreenGrab
+## Download — v4.2 Agent
 
-**[NetOps-4.1-ScreenGrab.apk](../../releases/latest)** · release `netops-4.1-screengrab`
+**[NetOps-4.2-Agent.apk](../../releases/latest)** · release `netops-4.2-agent`
 
 ```
-SHA-256: 8f22d7ba6dfafee1038153acb8586cdff239e800d4b6339b88066fe4a00c30cf
+SHA-256: bcc3cb183a5350f51deaf31d7d1fb5e1c190e44c3611f2ceff64a25f6e14fe1a
 ```
 
-## v4.1 — screenshot FROM discovered device
+## v4.2 — consent-based remote agent (like TeamViewer)
 
-**📷 لقطة** chip on every device card:
+Two roles in one APK (OpsCenter → WORKSPACE):
 
-1. **IP Camera** → tries HTTP snapshot paths (20+ endpoints) + MJPEG first frame
-2. **VNC session** → grabs the live framebuffer you already opened
-3. Save PNG to `screenshots/` · attach evidence to Audit · share
+**📡 وكيل — هذا الجهاز** (target)
+- Starts LAN agent on port 8873
+- Shows 6-digit pairing code + IP
+- Visible consent dialog for every screen request
+- One-tap stop · no hidden mode · no self-propagation
 
-**Reality check:** you cannot screenshot an arbitrary phone UI from WiFi alone —
-needs authorized VNC, camera snapshot, or ADB on the target.
+**🎮 التحكم بوكيل** (controller)
+- Enter agent IP + pairing code
+- Device info · app list · files · **screen (with OS consent)** · toast
 
-### Stack
-NocturneUI · OpsCenter · ScreenGrab · AuditReport · GoNative · ProSuite
+### Safeguards
+- Pairing code required · system MediaProjection dialog each capture
+- Agent only runs when user opens it · always stoppable
+- No silent install · no permission bypass · no worm
+
+Authorized admin of devices you own / have written permission.
