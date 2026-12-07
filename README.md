@@ -58,3 +58,8 @@ SHA256: `90f9b21d917f1d1930851ed15e33f6c2c0957a96fa21a75171f69703e153db27`
 - SHA-256: `53a0a70bcf0c26524ae6b96693974e97563443c533333aece9381b27653a0f38`
 
 **قبل التثبيت:** أزل أي NetOps/BLACK OPS قديم من الإعدادات ← التطبيقات، واحذف ملفات APK القديمة من التنزيلات.
+
+## v4.4 Fresh — package rename install fix
+- package **com.ownkit.netox** (جديد — يتجاوز أي تعارض توقيع/بقايا)
+- versionCode 45 / versionName 4.4
+- SHA-256: `309a740970f23120729cf6c6b9d43652c69b61f7f0ec740f2dc28fdbfc429a6b`
