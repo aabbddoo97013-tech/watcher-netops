@@ -1,22 +1,24 @@
-# NetOps · BLACK OPS — Professional Audit Suite
+# NetOps · BLACK OPS — Pro Audit Suite
 
-## Download — v3.20 AuditReport
+## Download — v3.21 ProAudit
 
-**[NetOps-3.20-AuditReport.apk](../../releases/latest)** · release `netops-3.20-auditreport`
+**[NetOps-3.21-ProAudit.apk](../../releases/latest)** · release `netops-3.21-proaudit`
 
 ```
-SHA-256: e9cd71dff128802d7da6f0b386219037b0e64225d75428d8cf04d0e0e1feb6d1
+SHA-256: 9fe4539bec78a62ab4738081dae9084a69dd211fd02fc80e4f184ddec2784105
 ```
 
-## What's new in 3.20 — professional engagement layer
+## v3.21 — professional engagement suite
 
-- **🎯 Engagement Scope** — contract allowlist (IP/CIDR), strict mode fail-closed
-- **📋 Audit Report** — auto-records every op with severity (HIGH/MEDIUM/LOW/INFO)
-- **HTML report** — executive summary, findings with evidence, recommendations
-- **JSON export** + text share for deliverables
-- Scope gate on every scan (Go + Java): out-of-contract targets are refused when strict
+- **Multi-engagement** — client / tester / scope / notes; switch contracts
+- **Lifecycle** — OPEN → FIXED → ACCEPTED with retest timestamps
+- **CVSS base + CWE + OWASP** auto-tagging
+- **Host inventory** from live port results
+- **HTML report** — cover, risk badge, KPIs, SVG bars, inventory, findings, remediation tracker, **SHA-256 integrity**
+- **JSON + Markdown** export · clipboard share
+- **Strict scope fail-closed** on every Go/Java op
 
-Authorized testing only — reporting & hardening, no exploitation.
+Authorized testing only — reporting & hardening.
 
 ### Stack
-BLACK OPS UI · DeviceOps cards · GoNative engine · ProSuite/Java tools · **AuditReport**
+BLACK OPS · DeviceOps · GoNative · ProSuite · **AuditReport v2**
