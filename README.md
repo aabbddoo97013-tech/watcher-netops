@@ -1,18 +1,21 @@
-# NetOps · NOCTURNE × BLACK OPS
+# NetOps · NOCTURNE PRO
 
-## Download — v3.22 Nocturne
+## Download — v4.0 Nocturne Pro
 
-**[NetOps-3.22-Nocturne.apk](../../releases/latest)** · release `netops-3.32-nocturne` → use tag `netops-3.22-nocturne`
+**[NetOps-4.0-NocturnePro.apk](../../releases/latest)** · release `netops-4.0-nocturnepro`
 
 ```
-SHA-256: 5ec059cb1b4865173c172091e044747af12389839b29f5733ec884233885a53d
+SHA-256: 787bfc33a73aa9800830ebc65924d1b8044d3f4ff4d452bdd452e55473156295
 ```
 
-## v3.22 — NOCTURNE report aesthetic
+## v4.0 — complete professional rebuild
 
-Audit HTML report redesigned to the **NOCTURNE signal-room** look:
-- Serif NOCTURNE header + live gold clock
-- **SIGNAL BANDS** meters (RISK / OPEN / FIXED / SCOPE / NODES)
-- **MAP** — SVG topology of discovered hosts (pulsing risk nodes)
-- **FEED** — live event log with severity tags
-- All ProAudit content retained: lifecycle, CVSS, CWE/OWASP, integrity hash
+- **NocturneUI** — unified design system (panels, meters, KPIs, pills, feed, chips)
+- **OpsCenter** — new operations dashboard: brand · clock · phases · signal bands · live feed · quick ops · workspace
+- **Device cards** — NOCTURNE header + gold control + full chip row
+- **Go engine** — adds `tech` (fingerprint) + `ping` (reachability)
+- **AuditReport v2** — multi-engagement lifecycle CVSS HTML (NOCTURNE aesthetic)
+- Strict scope fail-closed · Go-first dispatch · authorized testing only
+
+### Stack
+NocturneUI · OpsCenter · DeviceOps · AuditReport · GoNative · ProSuite/Java tools
