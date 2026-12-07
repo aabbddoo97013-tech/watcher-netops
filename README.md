@@ -1,24 +1,18 @@
-# NetOps · BLACK OPS — Pro Audit Suite
+# NetOps · NOCTURNE × BLACK OPS
 
-## Download — v3.21 ProAudit
+## Download — v3.22 Nocturne
 
-**[NetOps-3.21-ProAudit.apk](../../releases/latest)** · release `netops-3.21-proaudit`
+**[NetOps-3.22-Nocturne.apk](../../releases/latest)** · release `netops-3.32-nocturne` → use tag `netops-3.22-nocturne`
 
 ```
-SHA-256: 9fe4539bec78a62ab4738081dae9084a69dd211fd02fc80e4f184ddec2784105
+SHA-256: 5ec059cb1b4865173c172091e044747af12389839b29f5733ec884233885a53d
 ```
 
-## v3.21 — professional engagement suite
+## v3.22 — NOCTURNE report aesthetic
 
-- **Multi-engagement** — client / tester / scope / notes; switch contracts
-- **Lifecycle** — OPEN → FIXED → ACCEPTED with retest timestamps
-- **CVSS base + CWE + OWASP** auto-tagging
-- **Host inventory** from live port results
-- **HTML report** — cover, risk badge, KPIs, SVG bars, inventory, findings, remediation tracker, **SHA-256 integrity**
-- **JSON + Markdown** export · clipboard share
-- **Strict scope fail-closed** on every Go/Java op
-
-Authorized testing only — reporting & hardening.
-
-### Stack
-BLACK OPS · DeviceOps · GoNative · ProSuite · **AuditReport v2**
+Audit HTML report redesigned to the **NOCTURNE signal-room** look:
+- Serif NOCTURNE header + live gold clock
+- **SIGNAL BANDS** meters (RISK / OPEN / FIXED / SCOPE / NODES)
+- **MAP** — SVG topology of discovered hosts (pulsing risk nodes)
+- **FEED** — live event log with severity tags
+- All ProAudit content retained: lifecycle, CVSS, CWE/OWASP, integrity hash

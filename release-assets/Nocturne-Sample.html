@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOCTURNE — Sample</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#070a0f;color:#d8dee9;font-family:'Segoe UI',Tahoma,'Noto Sans Arabic',sans-serif;line-height:1.7}
+.bg{position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 50% -10%,#0f1a22 0%,transparent 55%),radial-gradient(ellipse 40% 30% at 100% 100%,#0c1520 0%,transparent 50%),#070a0f;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:36px 18px 70px}
+.brand{text-align:center;padding:10px 0 6px}
+.brand .name{font-family:Georgia,serif;font-size:34px;letter-spacing:.34em;color:#e8eef4;font-weight:600;text-indent:.34em}
+.brand .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2dd4bf;box-shadow:0 0 10px #2dd4bf;vertical-align:middle;margin-right:6px;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.brand .tag{color:#7a8699;font-size:13px;margin-top:6px;letter-spacing:.06em}
+.clock{font-family:Georgia,serif;font-size:30px;color:#c9a227;letter-spacing:.28em;text-align:center;margin:16px 0 4px;text-indent:.28em}
+.clock-sub{text-align:center;color:#5c6a7d;font-size:12px;letter-spacing:.08em}
+.status-line{text-align:center;margin-top:8px;font-size:13px;color:#8b97a8}
+.status-line b{color:#2dd4bf;font-weight:600}
+.panel{background:linear-gradient(180deg,#0b1017 0%,#090d13 100%);border:1px solid #1a2330;border-radius:14px;padding:22px 24px;margin:22px 0;box-shadow:0 8px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.03)}
+.p-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid #151d28}
+.p-title{font-family:Georgia,serif;font-size:15px;letter-spacing:.2em;color:#a8b4c4}
+.p-title span{color:#4a5568;margin:0 4px}
+.p-meta{font-size:12px;color:#2dd4bf;letter-spacing:.06em}
+.p-meta.gold{color:#c9a227}
+.meter{display:grid;grid-template-columns:110px 1fr 52px;gap:14px;align-items:center;margin:14px 0}
+.m-lbl{text-align:left}
+.m-lbl .en{font-family:Georgia,serif;font-size:15px;color:#c5d0dc;letter-spacing:.12em}
+.m-lbl .ar{font-size:12px;color:#6b7a8d;margin-top:2px}
+.m-track{height:10px;background:#121a24;border-radius:6px;overflow:hidden;border:1px solid #1a2430}
+.m-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,#1a7a72,#2dd4bf);box-shadow:0 0 12px rgba(45,212,191,.35)}
+.m-fill.warn{background:linear-gradient(90deg,#8a6a1a,#c9a227);box-shadow:0 0 12px rgba(201,162,39,.3)}
+.m-fill.bad{background:linear-gradient(90deg,#7a1f2e,#e63946);box-shadow:0 0 12px rgba(230,57,70,.3)}
+.m-pct{font-family:Georgia,serif;font-size:17px;color:#d8dee9;text-align:left}
+.map{position:relative;height:220px;background:radial-gradient(ellipse at center,#0c141d 0%,#080c11 70%);border-radius:10px;border:1px solid #151d28;overflow:hidden}
+.map svg{width:100%;height:100%}
+.node-lbl{font-size:9px;fill:#5c6a7d;font-family:monospace;letter-spacing:.06em}
+.feed{max-height:340px;overflow:auto}
+.ev{display:grid;grid-template-columns:72px 64px 1fr;gap:10px;padding:12px 4px;border-bottom:1px solid #121a24;align-items:start}
+.ev .t{font-family:monospace;font-size:12px;color:#4a5a6d;text-align:left;padding-top:2px}
+.ev .tag{font-size:11px;font-weight:700;text-align:center;padding:2px 6px;border-radius:4px}
+.tag-CRITICAL{background:#ff003c;color:#fff}
+.tag-HIGH{background:#e63946;color:#fff}
+.tag-MEDIUM{background:#c9a227;color:#0a0a0a}
+.tag-LOW{background:#2dd4bf;color:#062220}
+.tag-INFO{background:#1e2a38;color:#8b97a8}
+.tag-FIXED{background:#39ff14;color:#062206}
+.ev .msg{font-size:13px;color:#b8c4d4}
+.ev .msg b{color:#e8eef4}
+.ev .msg .id{color:#c9a227;font-family:monospace;font-size:11px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 4px}
+.kpi{background:#0b1017;border:1px solid #1a2330;border-radius:12px;padding:16px 8px;text-align:center}
+.kpi .n{font-family:Georgia,serif;font-size:26px;color:#c9a227}
+.kpi .n.teal{color:#2dd4bf}.kpi .n.red{color:#e63946}.kpi .n.green{color:#39ff14}
+.kpi .l{font-size:10px;color:#5c6a7d;letter-spacing:.1em;margin-top:4px}
+.toc{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;font-size:12px;color:#5c6a7d;margin:8px 0 4px}
+.toc a{color:#4ecdc4;text-decoration:none}
+footer{text-align:center;color:#3d4a5c;font-size:11px;margin-top:30px;letter-spacing:.08em}
+</style></head><body><div class="bg"></div><div class="wrap">
+<div class="brand"><div class="name"><span class="dot"></span>NOCTURNE</div>
+<div class="tag">غرفة مراقبة الاختبار — بيئة تدقيق وهيمية مصرّحة</div></div>
+<div class="clock">21:39:34</div>
+<div class="clock-sub">بيانية تجريبية وهيمية بالكامل · 2026-12-07 21:39:34</div>
+<div class="status-line">عقد <b>EN-20261207</b> · العميل <b>—</b> · المخاطر <b>HIGH</b></div>
+<div class="toc"><a href="#">مؤشرات</a><a href="#">خريطة العُقد</a><a href="#">سجل الأحداث</a><a href="#">النتائج</a></div>
+<div class="panel"><div class="p-head"><div class="p-title">SIGNAL BANDS <span>//</span> المؤشرات</div><div class="p-meta">12 إشارة</div></div>
+<div class="meter"><div class="m-lbl"><div class="en">RISK</div><div class="ar">المخاطر العامة</div></div><div class="m-track"><div class="m-fill bad" style="width:80%"></div></div><div class="m-pct">80%</div></div>
+<div class="meter"><div class="m-lbl"><div class="en">OPEN</div><div class="ar">نتائج مفتوحة</div></div><div class="m-track"><div class="m-fill warn" style="width:58%"></div></div><div class="m-pct">58%</div></div>
+<div class="meter"><div class="m-lbl"><div class="en">FIXED</div><div class="ar">نتائج مُصلحة</div></div><div class="m-track"><div class="m-fill" style="width:33%"></div></div><div class="m-pct">33%</div></div>
+<div class="meter"><div class="m-lbl"><div class="en">SCOPE</div><div class="ar">تغطية النطاق</div></div><div class="m-track"><div class="m-fill" style="width:100%"></div></div><div class="m-pct">100%</div></div>
+<div class="meter"><div class="m-lbl"><div class="en">NODES</div><div class="ar">أجهزة مرصودة</div></div><div class="m-track"><div class="m-fill" style="width:48%"></div></div><div class="m-pct">48%</div></div>
+<div class="meter"><div class="m-lbl"><div class="en">ACCEPTED</div><div class="ar">مخاطر مقبولة</div></div><div class="m-track"><div class="m-fill warn" style="width:16%"></div></div><div class="m-pct">16%</div></div>
+</div>
+<div class="kpis">
+<div class="kpi"><div class="n">12</div><div class="l">النتائج</div></div>
+<div class="kpi"><div class="n red">7</div><div class="l">مفتوحة</div></div>
+<div class="kpi"><div class="n green">4</div><div class="l">مُصلحة</div></div>
+<div class="kpi"><div class="n teal">5</div><div class="l">العُقد</div></div>
+</div>
+<div class="panel"><div class="p-head"><div class="p-title">MAP <span>//</span> خريطة العُقد (توسيعية)</div><div class="p-meta gold">5 عُقد</div></div>
+<div class="map"><svg viewBox="0 0 800 220" xmlns="http://www.w3.org/2000/svg">
+<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#121a24" stroke-width="1"/></pattern></defs>
+<rect width="800" height="220" fill="url(#g)"/>
+<circle cx="400" cy="110" r="18" fill="none" stroke="#c9a227" stroke-width="1.5"/><circle cx="400" cy="110" r="6" fill="#c9a227"/>
+<text class="node-lbl" x="400" y="144" text-anchor="middle" fill="#c9a227">HUB · GATEWAY</text>
+<line x1="400" y1="110" x2="160" y2="70" stroke="#3a2030" stroke-dasharray="4 3"/><circle cx="160" cy="70" r="5" fill="#e63946"/><text class="node-lbl" x="160" y="58" text-anchor="middle">192.168.0.186</text><text class="node-lbl" x="160" y="88" text-anchor="middle" fill="#e63946">3p</text>
+<line x1="400" y1="110" x2="250" y2="165" stroke="#1a3038"/><circle cx="250" cy="165" r="5" fill="#2dd4bf"/><text class="node-lbl" x="250" y="153" text-anchor="middle">192.168.0.110</text>
+<line x1="400" y1="110" x2="580" y2="60" stroke="#1a3038"/><circle cx="580" cy="60" r="5" fill="#2dd4bf"/><text class="node-lbl" x="580" y="48" text-anchor="middle">192.168.0.176</text>
+<line x1="400" y1="110" x2="660" y2="150" stroke="#3a2030" stroke-dasharray="4 3"/><circle cx="660" cy="150" r="5" fill="#e63946"/><text class="node-lbl" x="660" y="138" text-anchor="middle">192.168.0.50</text><text class="node-lbl" x="660" y="168" text-anchor="middle" fill="#e63946">2p</text>
+<line x1="400" y1="110" x2="480" y2="185" stroke="#1a3038"/><circle cx="480" cy="185" r="5" fill="#2dd4bf"/><text class="node-lbl" x="480" y="203" text-anchor="middle">192.168.0.1</text>
+</svg></div></div>
+<div class="panel"><div class="p-head"><div class="p-title">FEED <span>//</span> سجل الأحداث</div><div class="p-meta">مباشر</div></div>
+<div class="feed">
+<div class="ev"><div class="t">21:39:21</div><div class="tag tag-HIGH">HIGH</div><div class="msg"><span class="id">[NO-007]</span> <b>خدمة Telnet مفتوحة</b> — 192.168.0.186</div></div>
+<div class="ev"><div class="t">21:39:15</div><div class="tag tag-FIXED">مُصلح</div><div class="msg"><span class="id">[NO-006]</span> <b>رؤوس أمان ويب ناقصة</b> — 192.168.0.176</div></div>
+<div class="ev"><div class="t">21:38:52</div><div class="tag tag-MEDIUM">MEDIUM</div><div class="msg"><span class="id">[NO-005]</span> <b>شهادة TLS تقترب من الانتهاء</b> — 192.168.0.1</div></div>
+<div class="ev"><div class="t">21:38:40</div><div class="tag tag-LOW">LOW</div><div class="msg"><span class="id">[NO-004]</span> <b>منفذ مفتوح يحتاج مراجعة</b> — 192.168.0.110</div></div>
+<div class="ev"><div class="t">21:38:12</div><div class="tag tag-INFO">INFO</div><div class="msg"><span class="id">[NO-003]</span> <b>مسح المنافذ اكتمل</b> — 192.168.0.176</div></div>
+</div></div>
+<footer>NOCTURNE × NETOPS BLACK OPS · تدقيق مصرّح فقط · لا استغلال</footer>
+</div></body></html>
