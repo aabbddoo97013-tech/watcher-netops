@@ -1,21 +1,23 @@
 # NetOps · NOCTURNE PRO
 
-## Download — v4.0 Nocturne Pro
+## Download — v4.1 ScreenGrab
 
-**[NetOps-4.0-NocturnePro.apk](../../releases/latest)** · release `netops-4.0-nocturnepro`
+**[NetOps-4.1-ScreenGrab.apk](../../releases/latest)** · release `netops-4.1-screengrab`
 
 ```
-SHA-256: 787bfc33a73aa9800830ebc65924d1b8044d3f4ff4d452bdd452e55473156295
+SHA-256: 8f22d7ba6dfafee1038153acb8586cdff239e800d4b6339b88066fe4a00c30cf
 ```
 
-## v4.0 — complete professional rebuild
+## v4.1 — screenshot FROM discovered device
 
-- **NocturneUI** — unified design system (panels, meters, KPIs, pills, feed, chips)
-- **OpsCenter** — new operations dashboard: brand · clock · phases · signal bands · live feed · quick ops · workspace
-- **Device cards** — NOCTURNE header + gold control + full chip row
-- **Go engine** — adds `tech` (fingerprint) + `ping` (reachability)
-- **AuditReport v2** — multi-engagement lifecycle CVSS HTML (NOCTURNE aesthetic)
-- Strict scope fail-closed · Go-first dispatch · authorized testing only
+**📷 لقطة** chip on every device card:
+
+1. **IP Camera** → tries HTTP snapshot paths (20+ endpoints) + MJPEG first frame
+2. **VNC session** → grabs the live framebuffer you already opened
+3. Save PNG to `screenshots/` · attach evidence to Audit · share
+
+**Reality check:** you cannot screenshot an arbitrary phone UI from WiFi alone —
+needs authorized VNC, camera snapshot, or ADB on the target.
 
 ### Stack
-NocturneUI · OpsCenter · DeviceOps · AuditReport · GoNative · ProSuite/Java tools
+NocturneUI · OpsCenter · ScreenGrab · AuditReport · GoNative · ProSuite
