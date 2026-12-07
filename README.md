@@ -40,4 +40,11 @@ Authorized admin of devices you own / have written permission.
 
 `📤 إرسال الوكيل` في OpsCenter → WORKSPACE.
 
-SHA256: `a1ba97ae7673f8746743b687b20a13ec798f23736efed886346a93530318b8a8`
+SHA256: `90f9b21d917f1d1930851ed15e33f6c2c0957a96fa21a75171f69703e153db27`
+
+
+### v4.3 fix (re-upload)
+- versionCode **43** / versionName **4.3**
+- persistent keystore `netops.keystore` (subject CN=NetOps)
+- SHA-256: `90f9b21d917f1d1930851ed15e33f6c2c0957a96fa21a75171f69703e153db27`
+- إذا كان لديك NetOps قديم مثبّت: **أزله أولاً** ثم ثبّت هذا (التوقيع ثابت الآن لكل الإصدارات القادمة)
