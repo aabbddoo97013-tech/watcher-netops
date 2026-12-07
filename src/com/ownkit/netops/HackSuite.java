@@ -51,17 +51,17 @@ import java.util.regex.Pattern;
  */
 public final class HackSuite {
 
-    static final int BG = 0xFF141414;
-    static final int PANEL = 0xFF232323;
-    static final int TEXT = 0xFFEDE9E2;
-    static final int SUB = 0xFF9A958A;
-    static final int OUT = 0xFF9FD4FF;
-    static final int GREEN = 0xFF63C174;
-    static final int AMBER = 0xFFE0A458;
-    static final int RED = 0xFFE06C6C;
-    static final int ACCENT = 0xFFB07CF7;
-    static final int LINE = 0xFF3A3833;
-    static final int BOX = 0xFF1B1F24;
+    static final int BG = 0xFF050506;
+    static final int PANEL = 0xFF0E0E12;
+    static final int TEXT = 0xFFECECF1;
+    static final int SUB = 0xFF8A8A96;
+    static final int OUT = 0xFF39FF14;
+    static final int GREEN = 0xFF39FF14;
+    static final int AMBER = 0xFFF5A623;
+    static final int RED = 0xFFE63946;
+    static final int ACCENT = 0xFFC9A227;
+    static final int LINE = 0xFF2A2A33;
+    static final int BOX = 0xFF030304;
     static final int TAG_KEEP = 0x7F0B0001;
 
     private HackSuite() {
@@ -73,11 +73,11 @@ public final class HackSuite {
             Button b = new Button(activity);
             b.setText("🧰 حزمة الاستطلاع الكامل");
             b.setAllCaps(false);
-            b.setTextColor(Color.WHITE);
+            b.setTextColor(0xFF050506);
             b.setTextSize(13f);
             GradientDrawable g = new GradientDrawable();
             g.setCornerRadius(18f);
-            g.setColor(color == 0 ? 0xFF3D2B56 : color);
+            g.setColor(color == 0 ? 0xFFC9A227 : color);
             b.setBackground(g);
             LinearLayout.LayoutParams lp;
             if (root.getOrientation() == LinearLayout.VERTICAL) {
@@ -200,7 +200,7 @@ public final class HackSuite {
         Button b = new Button(a);
         b.setText(label);
         b.setAllCaps(false);
-        b.setTextColor(Color.WHITE);
+        b.setTextColor(0xFF050506);
         b.setTextSize(12.5f);
         GradientDrawable g = new GradientDrawable();
         g.setCornerRadius(dp(a, 12));
