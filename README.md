@@ -1,27 +1,34 @@
-# NetOps · BLACK OPS — Mobile Recon Suite · DeviceOps
+# NetOps · BLACK OPS — Mobile Recon Suite · GoNative
 
-Professional cyber ops suite **inside the NetOps Android app** — Black Ops classified aesthetic (pure black + gold clearance + terminal green).
+Professional cyber ops suite **inside the NetOps Android app** — Black Ops classified aesthetic.
 
-## Download — v3.18 DeviceOps
+## Download — v3.19 GoNative
 
-**[NetOps-3.18-DeviceOps.apk](../../releases/latest)** · release `netops-3.18-deviceops`
+**[NetOps-3.19-GoNative.apk](../../releases/latest)** · release `netops-3.19-gonative`
 
 ```
-SHA-256: 772e9924bfbfdb951f483a503d1d32476be4d5563d84f12c0bdf4a161314a8a8
+SHA-256: 8302d86bd40ebf6d3d838eed33374e8084f222e63cdc7d5d3879c3120f057766
 ```
 
-## What's new in 3.18 — tools fused into device cards
+## What's new in 3.19 — native Go engine
 
-When a device appears on the same LAN, its **card itself** now carries the tools:
+A real **Go binary** ships inside the APK (`lib/arm64-v8a/libnetops_go.so`) and is executed natively:
 
-- **⚡ تحكم** — smart control button that picks SSH / VNC / Telnet / ADB / SMB / RDP / Web / RTSP by open ports (opens the real activity with proper extras)
-- **⬢ أدوات الجهاز · مدمجة** — horizontal chip row on every device card:
-  🔍 فحص شامل · 🌐 أمن الويب · 📂 مسارات · 🔐 TLS · 🛡️ Nikto · 💉 ثغرات · 🔑 افتراضي · 📡 منافس · 🕵️ Shodan · 🌍 Geo · 🧬 بصمة
-- Each chip runs the **real** ProSuite backend (live sockets / free APIs) against **that device's IP**, results in an intel-feed dialog
-- No more separate tool menus for device work — the flow is: **discover → card → control/scan**
+| Subcommand | What it does |
+|------------|--------------|
+| `scan` / `ports` | Concurrent TCP connect scan (common ports or custom ranges) |
+| `http` | Status, security headers, title, redirects |
+| `dns` | A/AAAA/MX/NS/TXT/CNAME |
+| `banner` | Service banner grab |
+| `tls` | Cert subject/issuer/SAN/days-left/cipher |
+| `onvif` | WS-Discovery + HTTP device service probe (cameras) |
+| `rtsp` | OPTIONS/DESCRIBE against camera paths (no auth bypass) |
 
-## Stack (classes.dex + classes2.dex)
+### Integration
+- `DeviceOps` device cards → chips call `ProSuite.goFirst()`
+- Go runs first when packaged; Java tools remain as fallback
+- `extractNativeLibs=true` so the binary lands in `nativeLibraryDir` and is executable
 
-- BLACK OPS restyle v3.17 base (pure #050506 + gold #c9a227 + terminal green)
-- DeviceOps fused control layer (new)
-- ProSuite / HackSuite / OSINT / web / crypto modules
+### Stack
+- BLACK OPS restyle (v3.17) + DeviceOps fused cards (v3.18) + **GoNative engine (v3.19)**
+- ProSuite / HackSuite / OSINT / web / crypto (Java) still available
