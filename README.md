@@ -5,7 +5,7 @@ Professional cyber ops suite **inside the NetOps Android app** — Black Ops cla
 ## Download
 **Full app restyle:** every button, dialog, layout and theme — pure black + gold + terminal green.
 
-**[NetOps-3.17-FullRestyle.apk](../../releases/latest)** · release `netops-3.15-watcher`
+**[NetOps-3.18-FullRestyle.apk](../../releases/latest)** · release `netops-3.15-watcher`
 
 ```
 SHA-256: 0707aff30072de0a087772c5cb96854241dc21f247429dccaea8294d68fe22b1
@@ -40,6 +40,6 @@ java -cp r8.jar com.android.tools.r8.D8 --release --min-api 24 --output dex pros
 ## Install
 Uninstall old NetOps → install APK → button **🥷 BLACK OPS**.
 
-versionCode **34** · versionName **3.17** · multidex · v2/v3 signed (debug keystore).
+versionCode **34** · versionName **3.18** · multidex · v2/v3 signed (debug keystore).
 
 Authorized testing only.
