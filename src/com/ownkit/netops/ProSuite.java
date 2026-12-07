@@ -2,21 +2,10 @@ package com.ownkit.netops;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.bluetooth.BluetoothAdapter;
-import android.bluetooth.BluetoothDevice;
-import android.bluetooth.le.BluetoothLeScanner;
-import android.bluetooth.le.ScanCallback;
-import android.bluetooth.le.ScanResult;
 import android.content.Context;
 import android.content.DialogInterface;
-import android.content.pm.ApplicationInfo;
-import android.content.pm.PackageManager;
-import android.net.wifi.WifiInfo;
-import android.net.wifi.WifiManager;
-import android.os.Build;
-import android.os.Environment;
-import android.os.StatFs;
-import android.provider.Settings;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -26,87 +15,68 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
-import java.net.Inet4Address;
-import java.net.InetAddress;
-import java.net.InetSocketAddress;
-import java.net.NetworkInterface;
-import java.net.Socket;
 import java.net.URL;
-import java.net.URLEncoder;
 import java.nio.charset.Charset;
 import java.security.MessageDigest;
-import java.security.SecureRandom;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Enumeration;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import javax.crypto.Cipher;
-import javax.crypto.Mac;
-import javax.crypto.spec.IvParameterSpec;
-import javax.crypto.spec.SecretKeySpec;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.SSLSocket;
-import javax.net.ssl.SSLSocketFactory;
-import javax.net.ssl.TrustManager;
-import javax.net.ssl.X509TrustManager;
-import java.security.cert.X509Certificate;
 
 /**
- * ProSuite — WATCHER-style professional recon console for NetOps.
+ * ProSuite — BLACK OPS · Intelligence Agency console for NetOps.
  *
- * Spy dark theme (deep navy + live teal) modeled on the WATCHER
- * threat-intel dashboard. Every embedded tool returns REAL results
- * (live sockets / free public APIs / on-device sensors).
+ * Classified aesthetic: pure black ops floor, blood-red criticals,
+ * gold clearance stamps, terminal-green intel feed. Professional
+ * operation cards, clear status lines, readable structured data.
  *
- * Detection, recon & crypto utilities only — no exploit payloads.
+ * Detection & recon only — live sockets / free APIs / device sensors.
  */
 public final class ProSuite {
 
-    // ── WATCHER spy palette ──────────────────────────────────────────
-    static final int BG      = 0xFF0A0E14; // deep navy-black
-    static final int PANEL   = 0xFF111827; // card
-    static final int BOX     = 0xFF010409; // console
-    static final int TEXT    = 0xFFE6EDF3;
-    static final int SUB     = 0xFF8B949E;
-    static final int TEAL    = 0xFF00D4AA; // WATCHER accent
-    static final int TEAL_D  = 0xFF00A88A;
-    static final int GREEN   = 0xFF3FB950;
-    static final int RED     = 0xFFFF6B6B;
-    static final int AMBER   = 0xFFF0B429;
-    static final int CYAN    = 0xFF58A6FF;
-    static final int VIOLET  = 0xFFBC8CFF;
-    static final int LINE    = 0xFF21262D;
-    static final int OUT     = 0xFF7EE787; // terminal green
-    static final int WARN    = 0xFFD29922;
-    static final int CRIT    = 0xFFFF7B72;
+    // ── BLACK OPS palette ───────────────────────────────────────────
+    static final int BG      = 0xFF050506; // ops floor
+    static final int PANEL   = 0xFF0E0E12; // op card
+    static final int PANEL2  = 0xFF14141A; // elevated
+    static final int BOX     = 0xFF030304; // intel feed
+    static final int TEXT    = 0xFFECECF1; // silver white
+    static final int SUB     = 0xFF8A8A96; // muted
+    static final int DIM     = 0xFF55555F; // faint
+    static final int GOLD    = 0xFFC9A227; // clearance / classified
+    static final int GOLD_H  = 0xFFE8C547;
+    static final int RED     = 0xFFE63946; // critical
+    static final int RED_D   = 0xFFB02A37;
+    static final int GREEN   = 0xFF2ECC71; // ok / live
+    static final int GREEN_T = 0xFF39FF14; // terminal feed
+    static final int AMBER   = 0xFFF5A623; // warn
+    static final int CYAN    = 0xFF4ECDC4; // secondary intel
+    static final int VIOLET  = 0xFF9B7EDE;
+    static final int LINE    = 0xFF1C1C22;
+    static final int LINE_H  = 0xFF2A2A33;
+    static final int OUT     = 0xFF39FF14; // matrix green
+    static final int STAMP   = 0x33C9A227; // stamp wash
 
     private ProSuite() {}
 
     // ═══════════════════════════════════════════════════════════════
-    // INJECT (called from MainActivity.smali)
+    // INJECT
     // ═══════════════════════════════════════════════════════════════
     public static Button inject(final Activity activity, LinearLayout root, int color, int marginDp) {
         try {
             Button b = new Button(activity);
-            b.setText("🥷  WATCHER PRO · عمليات محترفة");
+            b.setText("⬢  BLACK OPS · عمليات سرّية");
             b.setAllCaps(false);
-            b.setTextColor(0xFF0A0E14);
-            b.setTextSize(13f);
-            b.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-            Gradient(activity, b, TEAL, 18f, 0);
+            b.setTextColor(0xFF050506);
+            b.setTextSize(13.5f);
+            b.setTypeface(Typeface.DEFAULT_BOLD);
+            b.setGravity(Gravity.CENTER);
+            fill(activity, b, GOLD, 6f);
             LinearLayout.LayoutParams lp;
             if (root.getOrientation() == LinearLayout.VERTICAL) {
                 lp = new LinearLayout.LayoutParams(-1, -2);
@@ -126,416 +96,627 @@ public final class ProSuite {
         }
     }
 
-    static void Gradient(Context c, View v, int stroke, float radius, int fill) {
-        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-        g.setCornerRadius(radius);
-        if (fill != 0) g.setColor(fill); else g.setColor(0x00000000);
-        g.setStroke(dp(c, 2), stroke);
-        v.setBackground(g);
+    // ── primitives ──────────────────────────────────────────────────
+    static int dp(Context c, int v) {
+        return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, c.getResources().getDisplayMetrics());
     }
 
-    static void Fill(Context c, View v, int color, float radius) {
-        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+    static void fill(Context c, View v, int color, float radius) {
+        GradientDrawable g = new GradientDrawable();
         g.setCornerRadius(radius);
         g.setColor(color);
         v.setBackground(g);
     }
 
-    static int dp(Context c, int v) {
-        return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, c.getResources().getDisplayMetrics());
+    static void stroke(Context c, View v, int stroke, int fill, float radius, float w) {
+        GradientDrawable g = new GradientDrawable();
+        g.setCornerRadius(radius);
+        g.setColor(fill);
+        g.setStroke(dp(c, (int) w), stroke);
+        v.setBackground(g);
+    }
+
+    static TextView label(Activity a, String text, int color, float size, boolean bold) {
+        TextView t = new TextView(a);
+        t.setText(text);
+        t.setTextSize(size);
+        t.setTextColor(color);
+        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        return t;
     }
 
     // ═══════════════════════════════════════════════════════════════
-    // MAIN DASHBOARD — WATCHER style
+    // MAIN — BLACK OPS TERMINAL
     // ═══════════════════════════════════════════════════════════════
     public static void open(final Activity activity) {
         LinearLayout col = new LinearLayout(activity);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setBackgroundColor(BG);
 
-        // ── top brand bar ──
-        LinearLayout brand = new LinearLayout(activity);
-        brand.setOrientation(LinearLayout.HORIZONTAL);
-        brand.setGravity(Gravity.CENTER_VERTICAL);
-        brand.setPadding(dp(activity, 16), dp(activity, 14), dp(activity, 16), dp(activity, 10));
-        Fill(activity, brand, PANEL, 0);
-        TextView logo = new TextView(activity);
-        logo.setText("🥷");
-        logo.setTextSize(22f);
-        brand.addView(logo);
-        LinearLayout brandCol = new LinearLayout(activity);
-        brandCol.setOrientation(LinearLayout.VERTICAL);
-        brandCol.setPadding(dp(activity, 10), 0, 0, 0);
-        TextView t1 = new TextView(activity);
-        t1.setText("WATCHER PRO");
-        t1.setTextSize(17f);
-        t1.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        t1.setTextColor(TEAL);
-        brandCol.addView(t1);
-        TextView t2 = new TextView(activity);
-        t2.setText("AI-Powered Threat Ops · NetOps Suite");
-        t2.setTextSize(10f);
-        t2.setTextColor(SUB);
-        brandCol.addView(t2);
-        brand.addView(brandCol);
-        col.addView(brand);
+        // ── CLASSIFIED header ──
+        LinearLayout head = new LinearLayout(activity);
+        head.setOrientation(LinearLayout.VERTICAL);
+        head.setPadding(dp(activity, 18), dp(activity, 16), dp(activity, 18), dp(activity, 12));
+        fill(activity, head, PANEL, 0);
 
-        // teal hairline
+        TextView stamp = new TextView(activity);
+        stamp.setText("▰▰▰  C L A S S I F I E D  ·  NOFORN  ▰▰▰");
+        stamp.setTextSize(9.5f);
+        stamp.setTypeface(Typeface.DEFAULT_BOLD);
+        stamp.setTextColor(GOLD);
+        stamp.setLetterSpacing(0.25f);
+        stamp.setGravity(Gravity.CENTER);
+        head.addView(stamp);
+
+        TextView brand = new TextView(activity);
+        brand.setText("⬢ NETOPS");
+        brand.setTextSize(24f);
+        brand.setTypeface(Typeface.DEFAULT_BOLD);
+        brand.setTextColor(TEXT);
+        brand.setLetterSpacing(0.12f);
+        brand.setPadding(0, dp(activity, 8), 0, 0);
+        head.addView(brand);
+
+        TextView div = new TextView(activity);
+        div.setText("BLACK OPS DIVISION  ·  SIGINT / CYBINT / OSINT");
+        div.setTextSize(10f);
+        div.setTextColor(GOLD);
+        div.setLetterSpacing(0.08f);
+        head.addView(div);
+
+        // status strip
+        LinearLayout strip = new LinearLayout(activity);
+        strip.setOrientation(LinearLayout.HORIZONTAL);
+        strip.setPadding(0, dp(activity, 12), 0, 0);
+        strip.addView(chip(activity, "● CLEARANCE: TOP", GREEN));
+        strip.addView(chip(activity, "◆ CHANNEL: ENC", GOLD));
+        strip.addView(chip(activity, "◉ LINK: LIVE", GREEN));
+        head.addView(strip);
+        col.addView(head);
+
+        // gold hairline
         View hair = new View(activity);
-        hair.setBackgroundColor(TEAL);
-        col.addView(hair, new LinearLayout.LayoutParams(-1, dp(activity, 2)));
+        hair.setBackgroundColor(GOLD);
+        col.addView(hair, new LinearLayout.LayoutParams(-1, dp(activity, 3)));
 
-        // ── live stats row (real counts) ──
+        // ── briefing stats ──
         LinearLayout stats = new LinearLayout(activity);
         stats.setOrientation(LinearLayout.HORIZONTAL);
-        stats.setPadding(dp(activity, 12), dp(activity, 12), dp(activity, 12), dp(activity, 4));
-        stats.addView(statCard(activity, "42", "أداة مدمجة", TEAL));
-        stats.addView(statCard(activity, "18", "واجهة حيّة", CYAN));
-        stats.addView(statCard(activity, "100%", "نتائج حقيقية", GREEN));
+        stats.setPadding(dp(activity, 14), dp(activity, 14), dp(activity, 14), dp(activity, 4));
+        stats.addView(stat(activity, "42", "OPS LOADED", GOLD));
+        stats.addView(stat(activity, "18", "LIVE FEEDS", GREEN));
+        stats.addView(stat(activity, "100%", "REAL DATA", CYAN));
         col.addView(stats);
 
-        // ── status + console ──
+        // ── status + intel feed ──
         final TextView status = new TextView(activity);
-        status.setTextColor(TEAL);
-        status.setTextSize(11f);
-        status.setPadding(dp(activity, 16), dp(activity, 8), dp(activity, 16), dp(activity, 2));
-        status.setText("● جاهز — اختر عملية من الأزرار بالأسفل");
+        status.setTextColor(GOLD_H);
+        status.setTextSize(11.5f);
+        status.setTypeface(Typeface.MONOSPACE);
+        status.setPadding(dp(activity, 16), dp(activity, 10), dp(activity, 16), dp(activity, 2));
+        status.setText("▸ STANDBY — اختر عملية من لوحة العمليات بالأسفل");
         col.addView(status);
 
         final TextView out = new TextView(activity);
         out.setTextColor(OUT);
         out.setTextSize(10.5f);
-        out.setTypeface(android.graphics.Typeface.MONOSPACE);
+        out.setTypeface(Typeface.MONOSPACE);
         out.setTextIsSelectable(true);
-        out.setPadding(dp(activity, 12), dp(activity, 10), dp(activity, 12), dp(activity, 10));
-        Fill(activity, out, BOX, 10);
-        ((android.graphics.drawable.GradientDrawable) out.getBackground()).setStroke(dp(activity, 1), LINE);
-        out.setText("┌─ WATCHER CONSOLE ─────────────────────┐\n" +
-                    "│  النتائج حيّة 100% — قراءة مباشرة      │\n" +
-                    "│  من الشبكة / API عام / حساسات الجهاز │\n" +
-                    "└───────────────────────────────────────┘\n");
+        out.setPadding(dp(activity, 14), dp(activity, 12), dp(activity, 14), dp(activity, 12));
+        stroke(activity, out, LINE_H, BOX, 4f, 1.5f);
+        out.setText(
+            "╔══════════════════════════════════════════╗\n" +
+            "║   SECURE INTEL FEED  ·  CHANNEL 0xA7     ║\n" +
+            "║   النتائج حيّة 100% — بيانات حقيقية      ║\n" +
+            "║   live sockets · public APIs · sensors    ║\n" +
+            "╚══════════════════════════════════════════╝\n");
 
-        ScrollView scroll = new ScrollView(activity);
-        scroll.addView(out);
-        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-1, 0, 1f);
-        slp.setMargins(dp(activity, 12), dp(activity, 4), dp(activity, 12), dp(activity, 8));
-        scroll.setLayoutParams(slp);
-        col.addView(scroll);
+        ScrollView feedScroll = new ScrollView(activity);
+        feedScroll.addView(out);
+        LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(-1, 0, 1f);
+        flp.setMargins(dp(activity, 14), dp(activity, 6), dp(activity, 14), dp(activity, 8));
+        feedScroll.setLayoutParams(flp);
+        col.addView(feedScroll);
 
-        // ── category sections ──
-        ScrollView menuScroll = new ScrollView(activity);
-        LinearLayout menu = new LinearLayout(activity);
-        menu.setOrientation(LinearLayout.VERTICAL);
-        menu.setPadding(dp(activity, 12), 0, dp(activity, 12), dp(activity, 16));
+        // ── OPERATIONS BOARD ──
+        ScrollView boardScroll = new ScrollView(activity);
+        LinearLayout board = new LinearLayout(activity);
+        board.setOrientation(LinearLayout.VERTICAL);
+        board.setPadding(dp(activity, 14), 0, dp(activity, 14), dp(activity, 20));
 
-        // NETWORK
-        menu.addView(sectionTitle(activity, "📡  NETWORK & RECON", TEAL));
-        menu.addView(tool(activity, "🔌 Port Scan + Banner (1–65535)", TEAL, new Runnable() {
-            @Override public void run() { ask(activity, "Port Scan + Banner", status, out, "ports"); }
-        }));
-        menu.addView(tool(activity, "🌐 DNS Full Lookup (A/MX/NS/TXT/CAA)", CYAN, new Runnable() {
-            @Override public void run() { ask(activity, "DNS Lookup", status, out, "dns"); }
-        }));
-        menu.addView(tool(activity, "🧭 Traceroute + Ping", CYAN, new Runnable() {
-            @Override public void run() { ask(activity, "Traceroute", status, out, "trace"); }
-        }));
-        menu.addView(tool(activity, "🔍 Subdomains (crt.sh CT logs)", TEAL, new Runnable() {
-            @Override public void run() { ask(activity, "Subdomain Enum", status, out, "subdomains"); }
-        }));
-        menu.addView(tool(activity, "🕵️ Shodan InternetDB ( ports/services )", VIOLET, new Runnable() {
-            @Override public void run() { ask(activity, "Shodan InternetDB", status, out, "shodan"); }
-        }));
-        menu.addView(tool(activity, "🌍 IP Geo + RDAP Whois", CYAN, new Runnable() {
-            @Override public void run() { ask(activity, "IP Geo / RDAP", status, out, "geo"); }
-        }));
-        menu.addView(tool(activity, "🛡️ CVE Lookup (NVD live)", RED, new Runnable() {
-            @Override public void run() { ask(activity, "CVE Lookup", status, out, "cve"); }
-        }));
-        menu.addView(tool(activity, "📜 Wayback Machine URLs", SUB, new Runnable() {
-            @Override public void run() { ask(activity, "Wayback URLs", status, out, "wayback"); }
-        }));
-        menu.addView(tool(activity, "🏠 Local Network + Open Ports", TEAL, new Runnable() {
-            @Override public void run() { runTool(activity, "localnet", "", status, out); }
-        }));
+        // ── SIGINT ──
+        board.addView(divider(activity, "SIGINT  ·  إشارة وشبكة", GOLD));
+        board.addView(op(activity, "OP-01", "Port Scan + Banner", "فحص منافس واستخراج البانر", GOLD,
+            askR(activity, status, out, "ports")));
+        board.addView(op(activity, "OP-02", "DNS Intelligence", "سجلات A/MX/NS/TXT/CAA عبر DoH", CYAN,
+            askR(activity, status, out, "dns")));
+        board.addView(op(activity, "OP-03", "Route Trace + Ping", "مسار الاتصال وزمن الاستجابة", CYAN,
+            askR(activity, status, out, "trace")));
+        board.addView(op(activity, "OP-04", "Subdomain Harvest", "شهادات CT من crt.sh", GOLD,
+            askR(activity, status, out, "subdomains")));
+        board.addView(op(activity, "OP-05", "Shodan InternetDB", "منافس وخدمات مكشوفة عالمياً", VIOLET,
+            askR(activity, status, out, "shodan")));
+        board.addView(op(activity, "OP-06", "Geo + RDAP Whois", "ملكية النطاق والسجل الجغرافي", CYAN,
+            askR(activity, status, out, "geo")));
+        board.addView(op(activity, "OP-07", "CVE Intel (NVD)", "ثغرات معروفة حيّة من NVD", RED,
+            askR(activity, status, out, "cve")));
+        board.addView(op(activity, "OP-08", "Wayback Archive", "أرشيف الصفحات التاريخية", SUB,
+            askR(activity, status, out, "wayback")));
+        board.addView(op(activity, "OP-09", "Local Grid Scan", "واجهاتك ومنافس الشبكة المحلية", GOLD,
+            runR(activity, status, out, "localnet")));
 
-        // WEB
-        menu.addView(sectionTitle(activity, "🌐  WEB APPLICATION", AMBER));
-        menu.addView(tool(activity, "📂 Content Discovery (ffuf/Gobuster)", AMBER, new Runnable() {
-            @Override public void run() { ask(activity, "Content Discovery", status, out, "dirbrute"); }
-        }));
-        menu.addView(tool(activity, "🕵️ Web Audit (Nikto-class)", AMBER, new Runnable() {
-            @Override public void run() { ask(activity, "Web Audit", status, out, "nikto"); }
-        }));
-        menu.addView(tool(activity, "💉 Template Scan (Nuclei-class)", RED, new Runnable() {
-            @Override public void run() { ask(activity, "Template Scan", status, out, "nuclei"); }
-        }));
-        menu.addView(tool(activity, "🔎 Header + Tech Fingerprint", CYAN, new Runnable() {
-            @Override public void run() { ask(activity, "Header / Tech", status, out, "headers"); }
-        }));
-        menu.addView(tool(activity, "🔐 TLS / SSL Certificate", GREEN, new Runnable() {
-            @Override public void run() { ask(activity, "TLS Cert", status, out, "tls"); }
-        }));
-        menu.addView(tool(activity, "🔍 Admin Panel Finder", VIOLET, new Runnable() {
-            @Override public void run() { ask(activity, "Admin Finder", status, out, "admin"); }
-        }));
-        menu.addView(tool(activity, "🧰 Sensitive Files + .git/.env", RED, new Runnable() {
-            @Override public void run() { ask(activity, "Sensitive Files", status, out, "sfiles"); }
-        }));
-        menu.addView(tool(activity, "💉 SQL Error Detect", 0xFFFFB74D, new Runnable() {
-            @Override public void run() { ask(activity, "SQLi Detect", status, out, "sqli"); }
-        }));
-        menu.addView(tool(activity, "🎯 XSS Reflection Detect", RED, new Runnable() {
-            @Override public void run() { ask(activity, "XSS Detect", status, out, "xss"); }
-        }));
-        menu.addView(tool(activity, "↩️ Open Redirect + CORS + CRLF", AMBER, new Runnable() {
-            @Override public void run() { ask(activity, "Redirect/CORS", status, out, "miscweb"); }
-        }));
-        menu.addView(tool(activity, " wordpress WPScan-class", GREEN, new Runnable() {
-            @Override public void run() { ask(activity, "WordPress", status, out, "wpscan"); }
-        }));
-        menu.addView(tool(activity, "🤖 robots / sitemap / security.txt", SUB, new Runnable() {
-            @Override public void run() { ask(activity, "Robots", status, out, "robots"); }
-        }));
-        menu.addView(tool(activity, "🔁 HTTP Repeater (Burp-class)", 0xFF4DD0E1, new Runnable() {
-            @Override public void run() { askRepeater(activity, status, out); }
-        }));
-        menu.addView(tool(activity, "🔓 Default Creds Probe (own targets)", RED, new Runnable() {
-            @Override public void run() { ask(activity, "Default Creds", status, out, "defcreds"); }
-        }));
+        // ── WEBINT ──
+        board.addView(divider(activity, "WEBINT  ·  اختراق الويب", AMBER));
+        board.addView(op(activity, "OP-10", "Content Discovery", "كشف المسارات المخفية (ffuf-class)", AMBER,
+            askR(activity, status, out, "dirbrute")));
+        board.addView(op(activity, "OP-11", "Server Audit", "فحص خادم شامل (Nikto-class)", AMBER,
+            askR(activity, status, out, "nikto")));
+        board.addView(op(activity, "OP-12", "Template Exploit Scan", "قوالب ثغرات (Nuclei-class)", RED,
+            askR(activity, status, out, "nuclei")));
+        board.addView(op(activity, "OP-13", "Header + Tech Print", "بصمة الخادم والتقنيات", CYAN,
+            askR(activity, status, out, "headers")));
+        board.addView(op(activity, "OP-14", "TLS Certificate", "شهادة الأمان والصلاحية", GREEN,
+            askR(activity, status, out, "tls")));
+        board.addView(op(activity, "OP-15", "Admin Panel Hunter", "صيد لوحات الإدارة", VIOLET,
+            askR(activity, status, out, "admin")));
+        board.addView(op(activity, "OP-16", "Sensitive Files", "ملفات .git / .env / نسخ احتياطية", RED,
+            askR(activity, status, out, "sfiles")));
+        board.addView(op(activity, "OP-17", "SQL Injection Detect", "كشف أخطاء SQL (بدون استخراج)", 0xFFFFB74D,
+            askR(activity, status, out, "sqli")));
+        board.addView(op(activity, "OP-18", "XSS Reflection", "كشف انعكاس XSS", RED,
+            askR(activity, status, out, "xss")));
+        board.addView(op(activity, "OP-19", "Redirect / CORS / CRLF", "تهيئات خاطئة حرجة", AMBER,
+            askR(activity, status, out, "miscweb")));
+        board.addView(op(activity, "OP-20", "WordPress Audit", "مستخدمين وإضافات وثغرات", GREEN,
+            askR(activity, status, out, "wpscan")));
+        board.addView(op(activity, "OP-21", "robots / security.txt", "ملفات إرشاد وسياسة أمن", SUB,
+            askR(activity, status, out, "robots")));
+        board.addView(op(activity, "OP-22", "Default Credentials", "تسجيل دخول افتراضي", RED,
+            askR(activity, status, out, "defcreds")));
+        board.addView(op(activity, "OP-23", "HTTP Repeater", "إرسال وتحليل طلبات يدوياً", 0xFF4ECDC4,
+            repeaterR(activity, status, out)));
 
-        // WIFI / BLE / DEVICE
-        menu.addView(sectionTitle(activity, "📶  WIFI · BLE · DEVICE", VIOLET));
-        menu.addView(tool(activity, "📡 WiFi Scan (live radios)", VIOLET, new Runnable() {
-            @Override public void run() { runTool(activity, "wifiscan", "", status, out); }
-        }));
-        menu.addView(tool(activity, "🔒 WiFi Security Audit", AMBER, new Runnable() {
-            @Override public void run() { runTool(activity, "wifiaudit", "", status, out); }
-        }));
-        menu.addView(tool(activity, "📻 BLE Scanner (live)", CYAN, new Runnable() {
-            @Override public void run() { runTool(activity, "blescan", "", status, out); }
-        }));
-        menu.addView(tool(activity, "📱 Device Fingerprint", TEAL, new Runnable() {
-            @Override public void run() { runTool(activity, "device", "", status, out); }
-        }));
-        menu.addView(tool(activity, "🧩 Installed Apps Inventory", SUB, new Runnable() {
-            @Override public void run() { runTool(activity, "apps", "", status, out); }
-        }));
-        menu.addView(tool(activity, "🌐 Network Interfaces + Routes", CYAN, new Runnable() {
-            @Override public void run() { runTool(activity, "ifaces", "", status, out); }
-        }));
+        // ── DEVINT ──
+        board.addView(divider(activity, "DEVINT  ·  جهاز وإشارة", VIOLET));
+        board.addView(op(activity, "OP-24", "WiFi Sweep", "مسح شبكات لاسلكية حيّ", VIOLET,
+            runR(activity, status, out, "wifiscan")));
+        board.addView(op(activity, "OP-25", "WiFi Security Audit", "تحليل أمان الشبكة الحالية", AMBER,
+            runR(activity, status, out, "wifiaudit")));
+        board.addView(op(activity, "OP-26", "BLE Scanner", "كشف أجهزة بلوتوث منخفض الطاقة", CYAN,
+            runR(activity, status, out, "blescan")));
+        board.addView(op(activity, "OP-27", "Device Fingerprint", "بصمة الجهاز والعتاد", GOLD,
+            runR(activity, status, out, "device")));
+        board.addView(op(activity, "OP-28", "Apps Inventory", "جرد التطبيقات المثبّتة", SUB,
+            runR(activity, status, out, "apps")));
+        board.addView(op(activity, "OP-29", "Network Interfaces", "واجهات الشبكة والمسارات", CYAN,
+            runR(activity, status, out, "ifaces")));
 
-        // CRYPTO / HASH / PASSWORD
-        menu.addView(sectionTitle(activity, "🔐  CRYPTO · HASH · PASSWORDS", GREEN));
-        menu.addView(tool(activity, "#️⃣ Hash Identifier", VIOLET, new Runnable() {
-            @Override public void run() { askHash(activity, status, out); }
-        }));
-        menu.addView(tool(activity, "🧮 Hash Calculator (MD5/SHA/BLAKE)", TEAL, new Runnable() {
-            @Override public void run() { ask(activity, "Hash Calculator", status, out, "hashcalc"); }
-        }));
-        menu.addView(tool(activity, "💥 Hash Crack (wordlist+rules)", RED, new Runnable() {
-            @Override public void run() { ask(activity, "Hash Crack", status, out, "hashcrack"); }
-        }));
-        menu.addView(tool(activity, "🔑 Password Generator + Strength", GREEN, new Runnable() {
-            @Override public void run() { ask(activity, "Password", status, out, "password"); }
-        }));
-        menu.addView(tool(activity, "📦 Encode / Decode (B64·URL·HEX·ROT)", CYAN, new Runnable() {
-            @Override public void run() { ask(activity, "Codec", status, out, "codec"); }
-        }));
-        menu.addView(tool(activity, "🗝️ AES / HMAC / JWT Toolkit", AMBER, new Runnable() {
-            @Override public void run() { ask(activity, "AES/HMAC/JWT", status, out, "aestool"); }
-        }));
-        menu.addView(tool(activity, "🎯 HIBP Password Pwned Check", RED, new Runnable() {
-            @Override public void run() { ask(activity, "Pwned Password", status, out, "hibp"); }
-        }));
+        // ── CYBINT ──
+        board.addView(divider(activity, "CYBINT  ·  تشفير وتجزيئ", GREEN));
+        board.addView(op(activity, "OP-30", "Hash Intel", "تحديد / حساب / كسر التجزئات", VIOLET,
+            hashR(activity, status, out)));
+        board.addView(op(activity, "OP-31", "Hash Calculator", "MD5 / SHA / CRC32 / HMAC", GOLD,
+            askR(activity, status, out, "hashcalc")));
+        board.addView(op(activity, "OP-32", "Hash Crack", "كسر بقوائم وقواعد مدمجة", RED,
+            askR(activity, status, out, "hashcrack")));
+        board.addView(op(activity, "OP-33", "Password Forge", "توليد وقياس قوة كلمات المرور", GREEN,
+            askR(activity, status, out, "password")));
+        board.addView(op(activity, "OP-34", "Codec Bay", "B64 · URL · HEX · ROT13 · HTML", CYAN,
+            askR(activity, status, out, "codec")));
+        board.addView(op(activity, "OP-35", "AES / HMAC / JWT", "تشفير وتوقيع وتحليل JWT", AMBER,
+            askR(activity, status, out, "aestool")));
+        board.addView(op(activity, "OP-36", "Pwned Password Check", "فحص HIBP k-anonymity", RED,
+            askR(activity, status, out, "hibp")));
 
-        // OSINT
-        menu.addView(sectionTitle(activity, "🕸️  OSINT", CYAN));
-        menu.addView(tool(activity, "📧 Email OSINT + MX + Breach hints", CYAN, new Runnable() {
-            @Override public void run() { ask(activity, "Email OSINT", status, out, "email"); }
-        }));
-        menu.addView(tool(activity, "👤 Username OSINT (multi-site)", TEAL, new Runnable() {
-            @Override public void run() { ask(activity, "Username OSINT", status, out, "username"); }
-        }));
-        menu.addView(tool(activity, "📞 Phone OSINT (format/country)", AMBER, new Runnable() {
-            @Override public void run() { ask(activity, "Phone OSINT", status, out, "phone"); }
-        }));
-        menu.addView(tool(activity, "🔎 Shodan + Censys query helper", VIOLET, new Runnable() {
-            @Override public void run() { ask(activity, "Search Engine Dork", status, out, "dork"); }
-        }));
+        // ── OSINT ──
+        board.addView(divider(activity, "OSINT  ·  استخبارات مفتوحة", CYAN));
+        board.addView(op(activity, "OP-37", "Email Trace", "النطاق + MX + بصمة gravatar", CYAN,
+            askR(activity, status, out, "email")));
+        board.addView(op(activity, "OP-38", "Username Hunter", "تتبّع اسم المستخدم على مواقع", GOLD,
+            askR(activity, status, out, "username")));
+        board.addView(op(activity, "OP-39", "Phone Intel", "تحديد الدولة والصيغة", AMBER,
+            askR(activity, status, out, "phone")));
+        board.addView(op(activity, "OP-40", "Dork Constructor", "محركات بحث وGitHub dorks", SUB,
+            askR(activity, status, out, "dork")));
 
-        // PRO GUIDE — all tools, no omission
-        menu.addView(sectionTitle(activity, "📚  PRO TOOL GUIDE · Kali / Termux", SUB));
-        menu.addView(tool(activity, "📖 كل أدوات المحترفين (بدون نقصان)", SUB, new Runnable() {
-            @Override public void run() { ProGuides.show(activity, out, status); }
-        }));
+        // ── COMMAND ──
+        board.addView(divider(activity, "COMMAND  ·  قيادة", GOLD));
+        board.addView(opBig(activity, "★ FULL RECON", "عملية استطلاع شاملة — كل الفحوص تلقائياً", GOLD,
+            askR(activity, status, out, "fullrecon")));
+        board.addView(opBig(activity, "◉ PRO TOOL ARCHIVES", "دليل الأدوات الاحترافية الكامل (بدون نقصان)", GREEN,
+            guidesR(activity, out, status)));
 
-        // FULL CHAIN
-        menu.addView(sectionTitle(activity, "⚡  FULL OPERATION", TEAL));
-        menu.addView(tool(activity, "🚀 FULL RECON — كل الفحوص تلقائياً", TEAL, new Runnable() {
-            @Override public void run() { ask(activity, "FULL RECON", status, out, "fullrecon"); }
-        }));
-
-        menuScroll.addView(menu);
-        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(-1, 0, 1.4f);
-        col.addView(menuScroll, mlp);
+        boardScroll.addView(board);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-1, 0, 1.6f);
+        col.addView(boardScroll, blp);
 
         new AlertDialog.Builder(activity)
                 .setView(col)
-                .setNegativeButton("إغلاق", null)
+                .setNegativeButton("✕ إغلاق القناة", null)
                 .show();
     }
 
-    static LinearLayout statCard(Activity a, String num, String label, int accent) {
+    // ── components ──────────────────────────────────────────────────
+    static TextView chip(Activity a, String text, int color) {
+        TextView t = new TextView(a);
+        t.setText(" " + text + " ");
+        t.setTextSize(8.5f);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTextColor(color);
+        GradientDrawable g = new GradientDrawable();
+        g.setCornerRadius(dp(a, 3));
+        g.setColor(STAMP);
+        g.setStroke(dp(a, 1), color);
+        t.setBackground(g);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.rightMargin = dp(a, 6);
+        t.setLayoutParams(lp);
+        return t;
+    }
+
+    static LinearLayout stat(Activity a, String num, String cap, int accent) {
         LinearLayout card = new LinearLayout(a);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.CENTER);
-        card.setPadding(dp(a, 8), dp(a, 10), dp(a, 8), dp(a, 10));
-        Fill(a, card, PANEL, 12);
-        ((android.graphics.drawable.GradientDrawable) card.getBackground()).setStroke(dp(a, 1), accent);
+        card.setPadding(dp(a, 8), dp(a, 12), dp(a, 8), dp(a, 10));
+        stroke(a, card, accent, PANEL, 6f, 1.5f);
         TextView n = new TextView(a);
         n.setText(num);
-        n.setTextSize(18f);
-        n.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        n.setTextSize(20f);
+        n.setTypeface(Typeface.DEFAULT_BOLD);
         n.setTextColor(accent);
         n.setGravity(Gravity.CENTER);
         card.addView(n);
-        TextView l = new TextView(a);
-        l.setText(label);
-        l.setTextSize(9f);
-        l.setTextColor(SUB);
-        l.setGravity(Gravity.CENTER);
-        card.addView(l);
+        TextView c = new TextView(a);
+        c.setText(cap);
+        c.setTextSize(8f);
+        c.setTypeface(Typeface.DEFAULT_BOLD);
+        c.setTextColor(SUB);
+        c.setLetterSpacing(0.12f);
+        c.setGravity(Gravity.CENTER);
+        card.addView(c);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f);
         lp.setMargins(dp(a, 4), 0, dp(a, 4), 0);
         card.setLayoutParams(lp);
         return card;
     }
 
-    static TextView sectionTitle(Activity a, String title, int color) {
+    static View divider(Activity a, String title, int color) {
+        LinearLayout row = new LinearLayout(a);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(a, 2), dp(a, 18), dp(a, 2), dp(a, 8));
+
         TextView t = new TextView(a);
-        t.setText(title);
-        t.setTextSize(12f);
-        t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        t.setTextColor(color);
-        t.setPadding(dp(a, 4), dp(a, 14), dp(a, 4), dp(a, 6));
-        return t;
+        t.setText(" " + title + " ");
+        t.setTextSize(10.5f);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTextColor(0xFF050506);
+        fill(a, t, color, 4f);
+        row.addView(t);
+
+        View line = new View(a);
+        line.setBackgroundColor(LINE_H);
+        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(0, dp(a, 1));
+        llp.leftMargin = dp(a, 10);
+        llp.weight = 1;
+        line.setLayoutParams(llp);
+        row.addView(line);
+
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-1, -2);
+        rlp.topMargin = dp(a, 8);
+        row.setLayoutParams(rlp);
+        return row;
     }
 
-    static Button tool(Activity a, String label, int color, final Runnable r) {
-        Button b = new Button(a);
-        b.setText(label);
-        b.setAllCaps(false);
-        b.setTextColor(TEXT);
-        b.setTextSize(12f);
-        b.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-        Fill(a, b, PANEL, 12);
-        ((android.graphics.drawable.GradientDrawable) b.getBackground()).setStroke(dp(a, 2), color);
+    /** Professional operation card: code · title · subtitle · execute */
+    static View op(Activity a, final String code, String title, String sub, int accent, final Runnable r) {
+        LinearLayout card = new LinearLayout(a);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(dp(a, 12), dp(a, 11), dp(a, 12), dp(a, 11));
+        stroke(a, card, LINE_H, PANEL, 6f, 1.5f);
+
+        // left accent bar
+        View bar = new View(a);
+        fill(a, bar, accent, 2f);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(dp(a, 3), -2);
+        blp.rightMargin = dp(a, 12);
+        bar.setLayoutParams(blp);
+        card.addView(bar);
+
+        LinearLayout mid = new LinearLayout(a);
+        mid.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(0, -2, 1f);
+        mid.setLayoutParams(mlp);
+
+        LinearLayout top = new LinearLayout(a);
+        top.setOrientation(LinearLayout.HORIZONTAL);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        TextView codeT = new TextView(a);
+        codeT.setText(code);
+        codeT.setTextSize(8.5f);
+        codeT.setTypeface(Typeface.DEFAULT_BOLD);
+        codeT.setTextColor(accent);
+        codeT.setLetterSpacing(0.08f);
+        top.addView(codeT);
+        TextView titleT = new TextView(a);
+        titleT.setText("  " + title);
+        titleT.setTextSize(13f);
+        titleT.setTypeface(Typeface.DEFAULT_BOLD);
+        titleT.setTextColor(TEXT);
+        top.addView(titleT);
+        mid.addView(top);
+
+        TextView subT = new TextView(a);
+        subT.setText(sub);
+        subT.setTextSize(10f);
+        subT.setTextColor(SUB);
+        subT.setPadding(0, dp(a, 2), 0, 0);
+        mid.addView(subT);
+        card.addView(mid);
+
+        // run badge
+        TextView run = new TextView(a);
+        run.setText("▶");
+        run.setTextSize(14f);
+        run.setTypeface(Typeface.DEFAULT_BOLD);
+        run.setTextColor(accent);
+        run.setPadding(dp(a, 10), dp(a, 4), dp(a, 4), dp(a, 4));
+        card.addView(run);
+
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        lp.topMargin = dp(a, 5);
-        lp.bottomMargin = dp(a, 2);
-        b.setLayoutParams(lp);
-        b.setOnClickListener(new View.OnClickListener() {
+        lp.topMargin = dp(a, 6);
+        card.setLayoutParams(lp);
+
+        card.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { r.run(); }
         });
-        return b;
+        card.setClickable(true);
+        card.setFocusable(true);
+        return card;
     }
 
-    // ── input dialogs ──────────────────────────────────────────────
-    static void ask(final Activity a, final String toolName,
+    static View opBig(Activity a, String title, String sub, int accent, final Runnable r) {
+        LinearLayout card = new LinearLayout(a);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(a, 16), dp(a, 16), dp(a, 16), dp(a, 16));
+        stroke(a, card, accent, PANEL2, 8f, 2f);
+
+        TextView t = new TextView(a);
+        t.setText(title);
+        t.setTextSize(15f);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTextColor(accent);
+        t.setLetterSpacing(0.06f);
+        card.addView(t);
+
+        TextView s = new TextView(a);
+        s.setText(sub);
+        s.setTextSize(11f);
+        s.setTextColor(TEXT);
+        s.setPadding(0, dp(a, 6), 0, 0);
+        card.addView(s);
+
+        TextView hint = new TextView(a);
+        hint.setText("  اضغط للتنفيذ  ▶  ");
+        hint.setTextSize(9.5f);
+        hint.setTypeface(Typeface.MONOSPACE);
+        hint.setTextColor(DIM);
+        hint.setPadding(0, dp(a, 8), 0, 0);
+        card.addView(hint);
+
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = dp(a, 10);
+        card.setLayoutParams(lp);
+
+        card.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { r.run(); }
+        });
+        card.setClickable(true);
+        return card;
+    }
+
+    // ── runnables ───────────────────────────────────────────────────
+    static Runnable askR(final Activity a, final TextView status, final TextView out, final String mode) {
+        return new Runnable() {
+            @Override public void run() { ask(a, mode, status, out, mode); }
+        };
+    }
+
+    static Runnable runR(final Activity a, final TextView status, final TextView out, final String mode) {
+        return new Runnable() {
+            @Override public void run() { runTool(a, mode, "", status, out); }
+        };
+    }
+
+    static Runnable hashR(final Activity a, final TextView status, final TextView out) {
+        return new Runnable() {
+            @Override public void run() { askHash(a, status, out); }
+        };
+    }
+
+    static Runnable repeaterR(final Activity a, final TextView status, final TextView out) {
+        return new Runnable() {
+            @Override public void run() { askRepeater(a, status, out); }
+        };
+    }
+
+    static Runnable guidesR(final Activity a, final TextView out, final TextView status) {
+        return new Runnable() {
+            @Override public void run() { ProGuides.show(a, out, status); }
+        };
+    }
+
+    // ── dialogs (mission briefing style) ────────────────────────────
+    static void ask(final Activity a, final String title,
                     final TextView status, final TextView out, final String mode) {
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(dp(a, 16), dp(a, 10), dp(a, 16), dp(a, 6));
+        col.setPadding(dp(a, 20), dp(a, 16), dp(a, 20), dp(a, 10));
+        col.setBackgroundColor(BG);
+
+        TextView cls = new TextView(a);
+        cls.setText("▰ CLASSIFIED BRIEFING ▰");
+        cls.setTextSize(9f);
+        cls.setTypeface(Typeface.DEFAULT_BOLD);
+        cls.setTextColor(GOLD);
+        cls.setLetterSpacing(0.2f);
+        cls.setGravity(Gravity.CENTER);
+        col.addView(cls);
+
         TextView h = new TextView(a);
-        h.setText("🎯 " + toolName);
-        h.setTextSize(14f);
-        h.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        h.setTextColor(TEAL);
+        h.setText(title);
+        h.setTextSize(16f);
+        h.setTypeface(Typeface.DEFAULT_BOLD);
+        h.setTextColor(TEXT);
+        h.setPadding(0, dp(a, 12), 0, 0);
         col.addView(h);
+
         TextView hint = new TextView(a);
-        hint.setText("الهدف: domain.com · IP · URL  (اتركه فارغاً للهدف الافتراضي)");
-        hint.setTextSize(11f);
+        hint.setText("الهدف المطلوب:\n• domain.com  ·  IP  ·  URL كاملة\n• اتركه فارغاً لاستخدام الهدف الافتراضي");
+        hint.setTextSize(11.5f);
         hint.setTextColor(SUB);
-        hint.setPadding(0, dp(a, 8), 0, dp(a, 4));
+        hint.setPadding(0, dp(a, 10), 0, dp(a, 6));
         col.addView(hint);
+
         final EditText input = new EditText(a);
-        input.setHint("example.com");
-        input.setHintTextColor(SUB);
+        input.setHint("example.com  أو  192.168.1.1  أو  https://site.com/path");
+        input.setHintTextColor(DIM);
         input.setTextColor(TEXT);
         input.setSingleLine(true);
-        Fill(a, input, BOX, 8);
-        ((android.graphics.drawable.GradientDrawable) input.getBackground()).setStroke(dp(a, 1), LINE);
-        input.setPadding(dp(a, 10), dp(a, 8), dp(a, 10), dp(a, 8));
+        input.setTextSize(13f);
+        input.setTypeface(Typeface.MONOSPACE);
+        stroke(a, input, LINE_H, BOX, 4f, 1.5f);
+        input.setPadding(dp(a, 12), dp(a, 10), dp(a, 12), dp(a, 10));
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(-1, -2);
+        ilp.bottomMargin = dp(a, 6);
+        input.setLayoutParams(ilp);
         col.addView(input);
+
         new AlertDialog.Builder(a)
                 .setView(col)
-                .setPositiveButton("▶ تشغيل", new DialogInterface.OnClickListener() {
+                .setPositiveButton("▶ تنفيذ العملية", new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int w) {
                         String t = input.getText().toString().trim();
                         if (t.isEmpty()) t = defaultTarget();
                         runTool(a, mode, t, status, out);
                     }
                 })
-                .setNegativeButton("إلغاء", null)
+                .setNegativeButton("Abort", null)
                 .show();
     }
 
     static void askHash(final Activity a, final TextView status, final TextView out) {
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(dp(a, 16), dp(a, 10), dp(a, 16), dp(a, 6));
+        col.setPadding(dp(a, 20), dp(a, 16), dp(a, 20), dp(a, 10));
+        col.setBackgroundColor(BG);
+
+        TextView cls = new TextView(a);
+        cls.setText("▰ CRYPTO LAB ▰");
+        cls.setTextSize(9f);
+        cls.setTypeface(Typeface.DEFAULT_BOLD);
+        cls.setTextColor(VIOLET);
+        cls.setLetterSpacing(0.2f);
+        cls.setGravity(Gravity.CENTER);
+        col.addView(cls);
+
         TextView h = new TextView(a);
-        h.setText("#️⃣ Hash Identifier / Calculator / Crack");
-        h.setTextColor(TEAL);
-        h.setTextSize(14f);
+        h.setText("Hash Intel — حدّد · احسب · اكسر");
+        h.setTextSize(15f);
+        h.setTypeface(Typeface.DEFAULT_BOLD);
+        h.setTextColor(TEXT);
+        h.setPadding(0, dp(a, 12), 0, dp(a, 6));
         col.addView(h);
+
+        TextView hint = new TextView(a);
+        hint.setText("• الصق تجزئة hex (MD5/SHA1/SHA256) للتحديد والكسر\n• أو أي نص لحساب كل التجزئات منه");
+        hint.setTextSize(11f);
+        hint.setTextColor(SUB);
+        col.addView(hint);
+
         final EditText input = new EditText(a);
-        input.setHint("الصق تجزئة أو نصاً لحساب MD5/SHA…");
-        input.setHintTextColor(SUB);
+        input.setHint("5f4dcc3b5aa765d61d8327deb882cf99");
+        input.setHintTextColor(DIM);
         input.setTextColor(TEXT);
-        Fill(a, input, BOX, 8);
+        input.setSingleLine(true);
+        input.setTypeface(Typeface.MONOSPACE);
+        stroke(a, input, LINE_H, BOX, 4f, 1.5f);
+        input.setPadding(dp(a, 12), dp(a, 10), dp(a, 12), dp(a, 10));
         col.addView(input);
+
         new AlertDialog.Builder(a)
                 .setView(col)
-                .setPositiveButton("▶", new DialogInterface.OnClickListener() {
+                .setPositiveButton("▶ Analyze", new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int w) {
                         String t = input.getText().toString().trim();
                         if (!t.isEmpty()) runTool(a, "hashtool", t, status, out);
                     }
                 })
-                .setNegativeButton("إلغاء", null)
+                .setNegativeButton("Abort", null)
                 .show();
     }
 
     static void askRepeater(final Activity a, final TextView status, final TextView out) {
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(dp(a, 16), dp(a, 10), dp(a, 16), dp(a, 6));
+        col.setPadding(dp(a, 20), dp(a, 16), dp(a, 20), dp(a, 10));
+        col.setBackgroundColor(BG);
+
+        TextView cls = new TextView(a);
+        cls.setText("▰ REPEATER CHANNEL ▰");
+        cls.setTextSize(9f);
+        cls.setTypeface(Typeface.DEFAULT_BOLD);
+        cls.setTextColor(CYAN);
+        cls.setLetterSpacing(0.2f);
+        cls.setGravity(Gravity.CENTER);
+        col.addView(cls);
+
         TextView h = new TextView(a);
-        h.setText("🔁 HTTP Repeater — اطلب الأول ثم Headers");
-        h.setTextColor(TEAL);
-        h.setTextSize(13f);
+        h.setText("HTTP Repeater");
+        h.setTextSize(15f);
+        h.setTypeface(Typeface.DEFAULT_BOLD);
+        h.setTextColor(TEXT);
+        h.setPadding(0, dp(a, 12), 0, dp(a, 6));
         col.addView(h);
+
         final EditText urlIn = new EditText(a);
-        urlIn.setHint("https://example.com/path");
+        urlIn.setHint("https://target.com/api/endpoint");
+        urlIn.setHintTextColor(DIM);
         urlIn.setTextColor(TEXT);
-        Fill(a, urlIn, BOX, 8);
+        urlIn.setSingleLine(true);
+        urlIn.setTypeface(Typeface.MONOSPACE);
+        stroke(a, urlIn, LINE_H, BOX, 4f, 1.5f);
+        urlIn.setPadding(dp(a, 12), dp(a, 10), dp(a, 12), dp(a, 10));
         col.addView(urlIn);
+
+        TextView or = new TextView(a);
+        or.setText("body (اختياري — يرسل POST):");
+        or.setTextSize(10.5f);
+        or.setTextColor(SUB);
+        or.setPadding(0, dp(a, 10), 0, dp(a, 4));
+        col.addView(or);
+
         final EditText bodyIn = new EditText(a);
-        bodyIn.setHint("body (اختياري)");
+        bodyIn.setHint("key=value&key2=value2");
+        bodyIn.setHintTextColor(DIM);
         bodyIn.setTextColor(TEXT);
-        Fill(a, bodyIn, BOX, 8);
+        bodyIn.setTypeface(Typeface.MONOSPACE);
+        stroke(a, bodyIn, LINE_H, BOX, 4f, 1.5f);
+        bodyIn.setPadding(dp(a, 12), dp(a, 10), dp(a, 12), dp(a, 10));
         col.addView(bodyIn);
+
         new AlertDialog.Builder(a)
                 .setView(col)
-                .setPositiveButton("▶ إرسال GET/POST", new DialogInterface.OnClickListener() {
+                .setPositiveButton("▶ Send", new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int w) {
                         String u = urlIn.getText().toString().trim();
                         String b = bodyIn.getText().toString();
                         if (!u.isEmpty()) runTool(a, "repeater", u + "\n" + b, status, out);
                     }
                 })
-                .setNegativeButton("إلغاء", null)
+                .setNegativeButton("Abort", null)
                 .show();
     }
 
@@ -548,26 +729,25 @@ public final class ProSuite {
     // ═══════════════════════════════════════════════════════════════
     static void runTool(final Activity a, final String mode, final String target,
                         final TextView status, final TextView out) {
-        post(a, status, "⏳ " + mode + " …");
-        post(a, out, "\n┌─ " + mode.toUpperCase(Locale.US) +
-                (target.isEmpty() ? "" : " · " + target) + " ─\n");
+        post(a, status, "▸ EXEC  " + mode.toUpperCase(Locale.US) + "  …  channel open");
+        post(a, out, "\n┌── OP " + mode.toUpperCase(Locale.US) +
+                (target.isEmpty() ? "" : "  ·  " + target) + " ──\n");
         new Thread(new Runnable() {
             @Override public void run() {
                 String r;
                 try {
                     r = dispatch(mode, target);
                 } catch (Throwable t) {
-                    r = "✗ خطأ: " + t;
+                    r = "✗ FAULT: " + t;
                 }
                 final String fr = r;
-                post(a, out, fr + "\n└─ selesai ─\n");
-                post(a, status, "✓ انتهى " + mode);
+                post(a, out, fr + "\n└── COMPLETE ──\n");
+                post(a, status, "✓ DONE  " + mode + "  ·  report in intel feed");
             }
-        }, "ps-" + mode).start();
+        }, "op-" + mode).start();
     }
 
     static String dispatch(String mode, String target) throws Exception {
-        // NETWORK
         if ("ports".equals(mode))       return Tnets.portScan(target);
         if ("dns".equals(mode))         return Tnets.dnsLookup(target);
         if ("trace".equals(mode))       return Tnets.traceroute(target);
@@ -577,7 +757,6 @@ public final class ProSuite {
         if ("cve".equals(mode))         return Tosint.cve(target);
         if ("wayback".equals(mode))     return Tosint.wayback(target);
         if ("localnet".equals(mode))    return Tnets.localNet();
-        // WEB
         if ("dirbrute".equals(mode))    return Tweb.dirbrute(target);
         if ("nikto".equals(mode))       return Tweb.nikto(target);
         if ("nuclei".equals(mode))      return Tweb.nuclei(target);
@@ -592,14 +771,12 @@ public final class ProSuite {
         if ("robots".equals(mode))      return Tweb.robots(target);
         if ("defcreds".equals(mode))    return Tweb.defCreds(target);
         if ("repeater".equals(mode))    return Tweb.repeater(target);
-        // DEVICE
         if ("wifiscan".equals(mode))    return Tdevice.wifiScan();
         if ("wifiaudit".equals(mode))   return Tdevice.wifiAudit();
         if ("blescan".equals(mode))     return Tdevice.bleScan();
         if ("device".equals(mode))      return Tdevice.deviceInfo();
         if ("apps".equals(mode))        return Tdevice.apps();
         if ("ifaces".equals(mode))      return Tdevice.ifaces();
-        // CRYPTO
         if ("hashtool".equals(mode))    return Tcrypto.hashTool(target);
         if ("hashcalc".equals(mode))    return Tcrypto.hashCalc(target);
         if ("hashcrack".equals(mode))   return Tcrypto.hashCrack(target);
@@ -607,19 +784,17 @@ public final class ProSuite {
         if ("codec".equals(mode))       return Tcrypto.codec(target);
         if ("aestool".equals(mode))     return Tcrypto.aesTool(target);
         if ("hibp".equals(mode))        return Tcrypto.hibp(target);
-        // OSINT
         if ("email".equals(mode))       return Tosint.email(target);
         if ("username".equals(mode))    return Tosint.username(target);
         if ("phone".equals(mode))       return Tosint.phone(target);
         if ("dork".equals(mode))        return Tosint.dork(target);
-        // FULL
         if ("fullrecon".equals(mode))   return fullRecon(target);
-        return "؟ وضع غير معروف: " + mode;
+        return "? unknown OP code: " + mode;
     }
 
     static String fullRecon(String target) throws Exception {
         StringBuilder sb = new StringBuilder();
-        sb.append("════ FULL RECON · ").append(target).append(" ════\n\n");
+        sb.append("★★★ FULL RECON · ").append(target).append(" ★★★\n\n");
         sb.append(Tnets.dnsLookup(target)).append("\n\n");
         try { sb.append(Tosint.geoRdap(target)).append("\n\n"); } catch (Exception e) {}
         try { sb.append(Tosint.subdomains(target)).append("\n\n"); } catch (Exception e) {}
@@ -638,10 +813,7 @@ public final class ProSuite {
     // ═══════════════════════════════════════════════════════════════
     static void post(final Activity a, final TextView tv, final String s) {
         a.runOnUiThread(new Runnable() {
-            @Override public void run() {
-                tv.append(s);
-                // auto-scroll handled by ScrollView parent if present
-            }
+            @Override public void run() { tv.append(s); }
         });
     }
 
@@ -657,32 +829,11 @@ public final class ProSuite {
         return t;
     }
 
-    static int[] parseHostPort(String t, int defPort, boolean defSsl) {
-        String host = hostOf(t);
-        int port = defPort;
-        boolean ssl = defSsl;
-        String lower = t.toLowerCase(Locale.US);
-        if (lower.startsWith("https")) { ssl = true; port = 443; }
-        else if (lower.startsWith("http")) { ssl = false; port = 80; }
-        // host:port
-        String rest = t;
-        int i = rest.indexOf("://");
-        if (i >= 0) rest = rest.substring(i + 3);
-        i = rest.indexOf('/');
-        if (i >= 0) rest = rest.substring(0, i);
-        i = rest.lastIndexOf(':');
-        if (i > 0) {
-            try { port = Integer.parseInt(rest.substring(i + 1)); host = rest.substring(0, i); }
-            catch (Exception e) {}
-        }
-        return new int[]{0}; // placeholder — use helpers below instead
-    }
-
     static String httpGet(String url, int timeout) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(timeout);
         c.setReadTimeout(timeout);
-        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) NetOps-Watcher/3.14");
+        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) NetOps-BlackOps/3.16");
         c.setRequestProperty("Accept", "*/*");
         c.setInstanceFollowRedirects(true);
         int code = c.getResponseCode();
@@ -713,7 +864,7 @@ public final class ProSuite {
             c.setConnectTimeout(timeout);
             c.setReadTimeout(timeout);
             c.setRequestMethod("GET");
-            c.setRequestProperty("User-Agent", "Mozilla/5.0 NetOps-Watcher");
+            c.setRequestProperty("User-Agent", "Mozilla/5.0 NetOps-BlackOps");
             c.setInstanceFollowRedirects(false);
             int code = c.getResponseCode();
             c.disconnect();

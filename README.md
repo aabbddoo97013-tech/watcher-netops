@@ -1,12 +1,12 @@
-# NetOps · WATCHER PRO — Mobile Recon Suite
+# NetOps · BLACK OPS — Mobile Recon Suite
 
-Professional cyber ops suite **inside the NetOps Android app** — WATCHER-style dark/teal spy UI.
+Professional cyber ops suite **inside the NetOps Android app** — Black Ops classified aesthetic (pure black + gold clearance + terminal green) spy UI.
 
 ## Download
-**[NetOps-3.15-Watcher.apk](../../releases/latest)** · release `netops-3.15-watcher`
+**[NetOps-3.16-BlackOps.apk](../../releases/latest)** · release `netops-3.15-watcher`
 
 ```
-SHA-256: fb7d2f345e857538ff35a3572c69dc2f09192059ea6a434bf8deea8e5250e481
+SHA-256: 389630385cb8d54d7db124b0250fa92bdb70c81329bff99bb5d077f5803ce0ea
 ```
 
 ## What's inside (classes2.dex)
@@ -36,8 +36,8 @@ java -cp r8.jar com.android.tools.r8.D8 --release --min-api 24 --output dex pros
 ```
 
 ## Install
-Uninstall old NetOps → install APK → button **🥷 WATCHER PRO**.
+Uninstall old NetOps → install APK → button **🥷 BLACK OPS**.
 
-versionCode **32** · versionName **3.15** · multidex · v2/v3 signed (debug keystore).
+versionCode **33** · versionName **3.16** · multidex · v2/v3 signed (debug keystore).
 
 Authorized testing only.
