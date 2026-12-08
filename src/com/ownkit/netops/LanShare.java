@@ -16,8 +16,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-import org.json.JSONObject;
-
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -27,6 +26,7 @@ import java.net.InetSocketAddress;
 import java.net.NetworkInterface;
 import java.net.Socket;
 import java.net.URL;
+import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
@@ -41,16 +41,16 @@ import java.util.concurrent.TimeUnit;
 /**
  * LanShare — إرسال صفحة التنزيل عبر شبكة الراوتر إلى جهاز مكتشف.
  *
- * التدفق:
- *   1) مسح الشبكة المحلية (/24) بحثاً عن أجهزة تفتح المنافذ
- *      الشائعة — وبخاصة وكيل NetOps على :8873.
- *   2) عند اختيار جهاز: الإرسال عبر AgentHost /api/invite
- *      → يفتح الجهاز المكتشف رابط صفحة التنزيل تلقائياً
- *      فيظهر له زر التنزيل (GitHub + بث محلي).
- *   3) إن لم يكن وكيل مستقبِل: مشاركة/نسخ الرابط يدوياً.
+ * التدفق (v4.7):
+ *   1) مسح الشبكة المحلية /24 بحثاً عن وكيل NetOps (:8873).
+ *   2) إرسال دعوة sendInvite → http://&lt;device&gt;:8873/api/invite?from=&lt;صفحتي&gt;
+ *      → يفتح AgentHost الصفحة تلقائياً على الجهاز المكتشف
+ *      (ترقيعة smali: InviteOpen) فيظهر له زر التنزيل.
+ *   3) الصفحة (:8890) بزرَّين: GitHub + بث APK محلي عبر الشبكة.
+ *   4) بدون وكيل مستقبِل → مشاركة/نسخ الرابط يدوياً.
  *
- * يشغّل InstallPage (:8890) وAgentHost (:8873) عند فتح الشاشة،
- * ويزوقفهما بزر «إيقاف المستقبِل» — لا يعمل في الخفاء.
+ * متوافق مع الواجهة القديمة التي يستدعيها OpsCenter (openSendUi)
+ * ويبقى AgentHost الأصلي كما هو (مع ترقية فتح الصفحة عند الدعوة).
  */
 public final class LanShare {
 
@@ -63,20 +63,26 @@ public final class LanShare {
     static final int BOX = HackSuite.BOX;
     static final int CYAN = 0xFF4FC3F7;
     static final int GREEN = 0xFF39FF14;
-    static final int AMBER = 0xFFF5A623;
     static final int GOLD = 0xFFC9A227;
 
+    static final int AGENT_PORT = 8873;
+    static final int PAGE_PORT = InstallPage.PORT;
     static final int[] SCAN_PORTS = {8873, 8890, 80, 443, 8080, 8000, 22, 5555, 9090};
 
-    /** آخر هدف أُرسل إليه (يُعبَّأ تلقائياً من نتائج المسح). */
+    /** آخر هدف أُرسل إليه / آخر وكيل م discovered (للتعبئة التلقائية). */
     static volatile String lastTarget = null;
-    /** آخر وكيل مكتشف (أولوية في التعبئة). */
     static volatile String lastAgent = null;
 
     private LanShare() {
     }
 
-    // ---------------------------------------------------------------- ui
+    // ══════════════════════════════════════════════ الواجهة العامة
+    /** مدخل الشاشة — يُستدعى من OpsCenter (النقطة القديمة المحفوظة). */
+    public static void openSendUi(final Activity activity) {
+        open(activity);
+    }
+
+    /** زر اختياري في أي حاوية. */
     public static Button inject(final Activity activity, LinearLayout root, int color, int marginDp) {
         try {
             Button b = new Button(activity);
@@ -109,10 +115,9 @@ public final class LanShare {
         }
     }
 
+    // ══════════════════════════════════════════════ الشاشة الرئيسية
     public static void open(final Activity activity) {
-        // ── تشغيل المستقبِل + صفحة التثبيت ──
         boolean pageOk = InstallPage.start(activity);
-        boolean agentOk = AgentHost.start(activity);
 
         LinearLayout col = new LinearLayout(activity);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -124,8 +129,7 @@ public final class LanShare {
         status.setTextSize(11f);
         status.setTypeface(Typeface.MONOSPACE);
         status.setPadding(dp(activity, 16), dp(activity, 4), dp(activity, 16), dp(activity, 4));
-        status.setText(agentOk ? "● جاهز — اكتشف الأجهزة ثم اختر جهازاً لإرسال صفحة التنزيل"
-                : "✗ تعذّر تشغيل المستقبِل (:8873)");
+        status.setText("● جاهز — اكتشف الأجهزة ثم اختر جهازاً لإرسال صفحة التنزيل");
         col.addView(status);
 
         final TextView out = new TextView(activity);
@@ -140,25 +144,20 @@ public final class LanShare {
         og.setStroke(dp(activity, 1), LINE);
         out.setBackground(og);
 
-        String myIp = localIp(activity);
+        String myIp = selfIp();
         StringBuilder banner = new StringBuilder();
         banner.append("╔═══════════════════════════════════════╗\n");
         banner.append("║   LAN SHARE — إرسال عبر شبكة الراوتر  ║\n");
         banner.append("╚═══════════════════════════════════════╝\n");
         banner.append("  صفحة التثبيت :8890 → ")
-                .append(pageOk ? "✓ تعمل" : "✗ معطّلة").append('\n');
-        banner.append("  وكيل الاستقبال :8873 → ")
-                .append(agentOk ? "✓ يعمل" : "✗ معطّل").append('\n');
-        if (myIp != null) {
-            banner.append("  رابط صفحتي: http://").append(myIp).append(":8890/\n");
-        } else {
-            banner.append("  ✗ لا يوجد اتصال شبكة (فعّل WiFi)\n");
-        }
+                .append(pageOk ? "✓ تعمل" : "✗ مشغولة").append('\n');
+        banner.append("  رابط صفحتي: ").append(lanBase()).append('\n');
         banner.append("  ─────────────────────────────────\n");
-        banner.append("  1) اكتشف الأجهزة على الشبكة\n");
-        banner.append("  2) اختر جهازاً ← يُفتح رابط\n");
-        banner.append("     التنزيل على شاشته تلقائياً\n");
-        banner.append("  · للجهاز بدون وكيل: شارك الرابط\n");
+        banner.append("  على الطرف الآخر (للاستقبال):\n");
+        banner.append("  · يفتح «وضع الوكيل» من OpsCenter\n");
+        banner.append("    ليشغّل :8873 ثم تُفتح صفحته\n");
+        banner.append("    تلقائياً عند وصول الدعوة\n");
+        banner.append("  · أو شارك الرابط يدوياً\n");
         out.setText(banner.toString());
 
         ScrollView scroll = new ScrollView(activity);
@@ -187,22 +186,22 @@ public final class LanShare {
         grid.addView(HackSuite.tool(activity, "📋 نسخ رابط صفحتي", GOLD,
                 new Runnable() {
                     @Override public void run() {
-                        String ip = localIp(activity);
-                        if (ip == null) {
+                        String url = lanBase();
+                        if (selfIp() == null || selfIp().startsWith("0.0.0.0")) {
                             HackSuite.post(activity, out, "[!] لا يوجد اتصال شبكة.\n");
                             return;
                         }
-                        copy(activity, "http://" + ip + ":8890/");
-                        HackSuite.post(activity, out, "  📋 نُسخ: http://" + ip + ":8890/\n");
+                        copy(activity, url);
+                        HackSuite.post(activity, out, "  📋 نُسخ: " + url + "\n");
                     }
                 }));
-        grid.addView(HackSuite.tool(activity, "⏹ إيقاف المستقبِل (8873 · 8890)", 0xFFE63946,
+        grid.addView(HackSuite.tool(activity, "⏹ إيقاف صفحة التثبيت (8890)", 0xFFE63946,
                 new Runnable() {
                     @Override public void run() {
-                        AgentHost.stop();
                         InstallPage.stop();
-                        HackSuite.post(activity, status, "■ تم إيقاف المستقبِل — لإعادة التشغيل أعد فتح الشاشة");
-                        HackSuite.post(activity, out, "  ■ أُوقف المستقبِل (8873 + 8890)\n");
+                        HackSuite.post(activity, status,
+                                "■ أُوقفت صفحة التثبيت — أعد فتح الشاشة لتشغيلها");
+                        HackSuite.post(activity, out, "  ■ أُوقف الخادم (8890)\n");
                     }
                 }));
 
@@ -214,10 +213,10 @@ public final class LanShare {
                 .show();
     }
 
-    // -------------------------------------------------------------- scan
+    // ══════════════════════════════════════════════ المسح
     static void runScan(final Activity a, final TextView status, final TextView out) {
-        final String my = localIp(a);
-        if (my == null) {
+        final String my = selfIp();
+        if (my == null || my.startsWith("0.0.0.0")) {
             HackSuite.post(a, out, "[!] لا يوجد اتصال شبكة — فعّل WiFi أولاً.\n");
             return;
         }
@@ -285,9 +284,9 @@ public final class LanShare {
                         ps.append(ports.get(k));
                     }
                     String tag;
-                    boolean isAgent = ports.contains(AgentHost.PORT);
+                    boolean isAgent = ports.contains(AGENT_PORT);
                     if (isAgent) {
-                        tag = "  ★ NetOps — جاهز لاستقبال التنزيل";
+                        tag = "  ★ NetOps — وكيل جاهز لاستقبال الدعوة";
                         if (agent == null) agent = subnet + h;
                     } else if (ports.contains(80) || ports.contains(443)
                             || ports.contains(8080) || ports.contains(8000)) {
@@ -305,10 +304,10 @@ public final class LanShare {
                 }
                 long ms = System.currentTimeMillis() - t0;
                 if (hosts.isEmpty()) {
-                    sb.append("  (لا أجهزة مفتوحة — تأكد أن الطرف الآخر يفتح شاشة LanShare)\n");
+                    sb.append("  (لا أجهزة — افتح وضع الوكيل على الطرف الآخر)\n");
                 }
                 sb.append("  ── ").append(hosts.size()).append(" جهاز /254 في ")
-                        .append(ms).append(" ms · وكيل NetOps: ")
+                        .append(ms).append(" ms · وكيل: ")
                         .append(agent == null ? 0 : 1).append('\n');
                 HackSuite.post(a, out, sb.toString());
                 HackSuite.post(a, status, "✓ انتهى المسح — "
@@ -331,7 +330,7 @@ public final class LanShare {
         return sb.toString();
     }
 
-    // -------------------------------------------------------------- send
+    // ══════════════════════════════════════════════ الإرسال
     static void askSend(final Activity a, final TextView status, final TextView out) {
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -339,7 +338,7 @@ public final class LanShare {
         col.addView(HackSuite.header(a, "📤", "إرسال صفحة التنزيل", GREEN));
 
         TextView hint = new TextView(a);
-        hint.setText("IP الجهاز المكتشف — عند وجود وكيل NetOps سيفتح الرابط تلقائياً على شاشته");
+        hint.setText("IP الجهاز المكتشف — عند تشغيل وضع الوكيل عليه تُفتح صفحته تلقائياً");
         hint.setTextSize(11.5f);
         hint.setTextColor(SUB);
         hint.setPadding(0, dp(a, 6), 0, dp(a, 6));
@@ -347,7 +346,7 @@ public final class LanShare {
 
         final EditText input = new EditText(a);
         String pre = lastAgent != null ? lastAgent
-                : (lastTarget != null ? lastTarget : HackSuite.defaultTarget());
+                : (lastTarget != null ? lastTarget : "192.168.1.1");
         input.setText(pre);
         input.setSingleLine(true);
         input.setTextColor(TEXT);
@@ -371,49 +370,43 @@ public final class LanShare {
 
     static void send(final Activity a, final String targetIp,
                      final TextView status, final TextView out) {
-        final String my = localIp(a);
-        if (my == null) {
+        if (selfIp() == null || selfIp().startsWith("0.0.0.0")) {
             HackSuite.post(a, out, "[!] لا يوجد اتصال شبكة.\n");
             return;
         }
-        final String url = "http://" + my + ":8890/";
-        // تأكد أن صفحتنا المحلية تعمل
         if (!InstallPage.isRunning()) InstallPage.start(a);
-        HackSuite.post(a, status, "… يرسل إلى " + targetIp);
+        HackSuite.post(a, status, "… يرسل الدعوة إلى " + targetIp);
         HackSuite.post(a, out, "\n── SEND → " + targetIp + "\n");
         new Thread(new Runnable() {
             @Override public void run() {
-                boolean invited = false;
-                String detail = "";
+                String resp = null;
                 try {
-                    if (portOpen(targetIp, AgentHost.PORT, 800)) {
-                        detail = postInvite(targetIp, url);
-                        invited = detail.startsWith("200");
-                    }
+                    resp = sendInvite(targetIp);
                 } catch (Throwable t) {
-                    detail = t.toString();
+                    resp = null;
                 }
-                final boolean ok = invited;
-                final String d = detail;
+                final boolean ok = resp != null
+                        && (resp.contains("\"ok\":true") || resp.contains("\"ok\": true"));
+                final String code = resp != null ? parseJsonStr(resp, "code") : "";
                 if (ok) {
                     HackSuite.post(a, out,
                             "  ✓ وصلت الدعوة — فُتحت صفحة التنزيل على " + targetIp + "\n"
-                            + "  الرابط: " + url + "\n");
+                            + (code.isEmpty() ? "" : "  رمز الاقتران: " + code + "\n")
+                            + "  الصفحة: " + lanBase() + "\n");
                     HackSuite.post(a, status,
                             "✓ أُرسل — زر التنزيل ظاهر على " + targetIp);
                 } else {
                     HackSuite.post(a, out,
-                            "  ! لا وكيل مستقبِل على " + targetIp + ":" + AgentHost.PORT
-                                    + (d.isEmpty() ? "" : "  (" + d + ")")
-                                    + "\n  → شارك الرابط يدوياً أو انسخه\n"
-                                    + "  الرابط: " + url + "\n");
+                            "  ! لا وكيل مستقبِل على " + targetIp + ":" + AGENT_PORT
+                                    + " (شغّل وضع الوكيل على الطرف الآخر)\n"
+                                    + "  → شارك الرابط يدوياً أو انسخه\n"
+                                    + "  الرابط: " + lanBase() + "\n");
                     HackSuite.post(a, status,
                             "⚠ لا مستقبِل — استخدم مشاركة/نسخ الرابط");
                 }
-                // نافذة المشاركة/النسخ في كلتا الحالتين
                 a.runOnUiThread(new Runnable() {
                     @Override public void run() {
-                        shareDialog(a, url, ok, targetIp);
+                        shareDialog(a, lanBase(), ok, targetIp);
                     }
                 });
             }
@@ -426,7 +419,7 @@ public final class LanShare {
                 .setMessage(url + "\n\n"
                         + (ok
                         ? "زر التنزيل يظهر الآن على الجهاز المكتشف."
-                        : "لم يُعثر على وكيل مستقبِل — أرسل الرابط للجهاز ليظهر له زر التنزيل."))
+                        : "لم يُعثر على وكيل مستقبِل — أرسل الرابط ليظهر له زر التنزيل."))
                 .setPositiveButton("📤 مشاركة الرابط", new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int which) {
                         try {
@@ -452,67 +445,125 @@ public final class LanShare {
         a.startActivity(android.content.Intent.createChooser(s, "إرسال رابط التنزيل"));
     }
 
-    static void copy(Activity a, String text) {
+    // ══════════════════════════════════════════════ توافق الواجهة القديمة
+    /** يكتشف أجهزة الوكيل (:8873) على الشبكة — تُستخدم من OpsCenter. */
+    public static List discoverAgents() {
+        List<String> out = new ArrayList<String>();
+        String my = selfIp();
+        if (my == null || my.startsWith("0.0.0.0")) return out;
+        final String subnet = my.substring(0, my.lastIndexOf('.') + 1);
+        int selfLast = 0;
         try {
-            ClipboardManager cm = (ClipboardManager)
-                    a.getSystemService(Context.CLIPBOARD_SERVICE);
-            if (cm != null) {
-                cm.setPrimaryClip(ClipData.newPlainText("NetOps install link", text));
+            selfLast = Integer.parseInt(my.substring(my.lastIndexOf('.') + 1));
+        } catch (NumberFormatException ignored) {
+        }
+        final int me = selfLast;
+        ExecutorService pool = Executors.newFixedThreadPool(128);
+        List<Future<?>> fs = new ArrayList<Future<?>>();
+        final List<String> hits = Collections.synchronizedList(new ArrayList<String>());
+        for (int i = 1; i <= 254; i++) {
+            if (i == me) continue;
+            final String host = subnet + i;
+            fs.add(pool.submit(new Runnable() {
+                @Override public void run() {
+                    Socket s = new Socket();
+                    try {
+                        s.connect(new InetSocketAddress(host, AGENT_PORT), 300);
+                        hits.add(host);
+                    } catch (Throwable ignored) {
+                    } finally {
+                        try { s.close(); } catch (Throwable ignored) {}
+                    }
+                }
+            }));
+            if (fs.size() >= 400) {
+                HackSuite.await(fs);
+                fs.clear();
             }
+        }
+        HackSuite.await(fs);
+        pool.shutdown();
+        try { pool.awaitTermination(20, TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
+        Collections.sort(hits);
+        return hits;
+    }
+
+    /** قائمة اختيار من الوكلاء المكتشفين → إرسال فوري. */
+    static void showAgentList(final Activity a, List agents, final TextView log) {
+        final List<String> list = new ArrayList<String>();
+        if (agents != null) {
+            for (Object o : agents) {
+                if (o != null) list.add(String.valueOf(o));
+            }
+        }
+        if (list.isEmpty()) {
+            if (log != null) HackSuite.post(a, log, "  (لا وكلاء NetOps على الشبكة)\n");
+            return;
+        }
+        final String[] items = list.toArray(new String[0]);
+        new AlertDialog.Builder(a)
+                .setTitle("أجهزة NetOps المكتشفة")
+                .setItems(items, new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int which) {
+                        final String ip = items[which];
+                        new Thread(new Runnable() {
+                            @Override public void run() {
+                                String r = null;
+                                try { r = sendInvite(ip); } catch (Throwable ignored) {}
+                                final boolean ok = r != null
+                                        && (r.contains("\"ok\":true") || r.contains("\"ok\": true"));
+                                final String code = r != null ? parseJsonStr(r, "code") : "";
+                                if (log != null) {
+                                    HackSuite.post(a, log,
+                                            (ok ? "  ✓ دُعي " + ip
+                                                    + (code.isEmpty() ? "" : " · code " + code)
+                                                    : "  ✗ فشل الدعوة " + ip) + "\n");
+                                }
+                            }
+                        }, "lanshare-invite").start();
+                    }
+                })
+                .setNegativeButton("إغلاق", null)
+                .show();
+    }
+
+    /** يرسل دعوة إلى الوكيل: الصفحة التي تُفتح تلقائياً على الجهاز المكتشف. */
+    public static String sendInvite(String ip) throws Exception {
+        String url = "http://" + ip + ":" + AGENT_PORT
+                + "/api/invite?from=" + URLEncoder.encode(lanBase(), "UTF-8");
+        return httpGet(url, 8000);
+    }
+
+    /** يشغّل صفحة التثبيت (:8890) ويسجّل الرابط — يُستخدم من OpsCenter. */
+    static void startSharePage(Activity a, TextView log) {
+        boolean ok = InstallPage.start(a != null ? a : NetOpsApp.context());
+        if (log != null) {
+            HackSuite.post(a, log, ok
+                    ? "  ✓ صفحة التثبيت تعمل: " + lanBase() + "\n"
+                    : "  ✗ تعذّر تشغيل الصفحة (المنفذ مشغول)\n");
+        }
+    }
+
+    /** حلقة متوافقة — تضمن أن صفحة التثبيت تعمل (خادم InstallPage المستقل). */
+    static void shareLoop() {
+        try {
+            InstallPage.start(NetOpsApp.context());
         } catch (Throwable ignored) {
         }
     }
 
-    // ------------------------------------------------------------ helpers
-    static boolean portOpen(String ip, int port, int timeoutMs) {
-        Socket s = new Socket();
-        try {
-            s.connect(new InetSocketAddress(ip, port), timeoutMs);
-            return true;
-        } catch (Throwable t) {
-            return false;
-        } finally {
-            try { s.close(); } catch (Throwable ignored) {}
-        }
+    /** HTML الصفحة — زرَّا تنزيل (GitHub + بث محلي). */
+    static String installHtml() {
+        return InstallPage.html();
     }
 
-    static String postInvite(String ip, String url) throws Exception {
-        JSONObject o = new JSONObject();
-        o.put("url", url);
-        o.put("from", "NetOps-LanShare");
-        HttpURLConnection c = (HttpURLConnection)
-                new URL("http://" + ip + ":" + AgentHost.PORT + "/api/invite").openConnection();
-        c.setConnectTimeout(3000);
-        c.setReadTimeout(5000);
-        c.setRequestMethod("POST");
-        c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-        c.setDoOutput(true);
-        OutputStream os = c.getOutputStream();
-        try {
-            os.write(o.toString().getBytes("UTF-8"));
-        } finally {
-            try { os.close(); } catch (Throwable ignored) {}
-        }
-        int code = c.getResponseCode();
-        InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
-        String body = "";
-        if (in != null) {
-            try {
-                java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
-                byte[] buf = new byte[2048];
-                int n;
-                while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
-                body = bo.toString("UTF-8");
-            } finally {
-                try { in.close(); } catch (Throwable ignored) {}
-            }
-        }
-        c.disconnect();
-        return code + " " + body.trim();
+    /** أساس رابط الصفحة: http://&lt;ip&gt;:8890/ */
+    static String lanBase() {
+        return "http://" + selfIp() + ":" + PAGE_PORT + "/";
     }
 
-    /** أقرب عنوان IPv4 لهذا الجهاز (واجهة سارية غير loopback). */
-    static String localIp(Context c) {
+    /** عنوان IPv4 لهذا الجهاز (بدون loopback) — مع رجوع 0.0.0.0. */
+    static String selfIp() {
         try {
             Enumeration<NetworkInterface> ifs = NetworkInterface.getNetworkInterfaces();
             while (ifs.hasMoreElements()) {
@@ -533,20 +584,83 @@ public final class LanShare {
             }
         } catch (Throwable ignored) {
         }
-        // fallback: WifiManager
+        return "0.0.0.0";
+    }
+
+    /** GET يُرجع جسم الاستجابة فقط (سلوك مطابق للنسخة القديمة). */
+    static String httpGet(String url, int timeout) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(timeout);
+        c.setReadTimeout(timeout);
+        c.setRequestMethod("GET");
+        int code = c.getResponseCode();
+        InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
+        String body = "";
+        if (in != null) {
+            try {
+                ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+                body = new String(bo.toByteArray(), "UTF-8");
+            } finally {
+                try { in.close(); } catch (Throwable ignored) {}
+            }
+        }
+        c.disconnect();
+        return body;
+    }
+
+    /** استخراج قيمة نصية من JSON بأسلوب indexOf المطابق للقديم. */
+    static String parseJsonStr(String json, String key) {
+        if (json == null || key == null) return "";
         try {
-            android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager)
-                    c.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
-            if (wm != null) {
-                int ip = wm.getConnectionInfo().getIpAddress();
-                if (ip != 0) {
-                    return String.format(Locale.US, "%d.%d.%d.%d",
-                            ip & 0xff, (ip >> 8) & 0xff, (ip >> 16) & 0xff, (ip >> 24) & 0xff);
-                }
+            String k = "\"" + key + "\"";
+            int i = json.indexOf(k);
+            if (i < 0) return "";
+            i = json.indexOf('"', i + k.length());
+            if (i < 0) return "";
+            int j = json.indexOf('"', i + 1);
+            if (j < 0) return "";
+            return json.substring(i + 1, j);
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    /** كتابة استجابة HTTP على مقبس (سلوك مطابق للقديم). */
+    static void OutputStream2(Socket s, String header, byte[] body) {
+        try {
+            OutputStream os = s.getOutputStream();
+            os.write(header.getBytes("UTF-8"));
+            if (body != null) os.write(body);
+            os.flush();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    static void copy(Activity a, String text) {
+        try {
+            ClipboardManager cm = (ClipboardManager)
+                    a.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null) {
+                cm.setPrimaryClip(ClipData.newPlainText("NetOps install link", text));
             }
         } catch (Throwable ignored) {
         }
-        return null;
+    }
+
+    // ══════════════════════════════════════════════ أدوات
+    static boolean portOpen(String ip, int port, int timeoutMs) {
+        Socket s = new Socket();
+        try {
+            s.connect(new InetSocketAddress(ip, port), timeoutMs);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        } finally {
+            try { s.close(); } catch (Throwable ignored) {}
+        }
     }
 
     static int dp(Context c, int v) {

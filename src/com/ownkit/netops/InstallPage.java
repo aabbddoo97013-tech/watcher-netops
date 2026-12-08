@@ -123,15 +123,34 @@ public final class InstallPage {
     }
 
     // -------------------------------------------------------------- pages
-    static void sendHtml(Context ctx, OutputStream os) throws Exception {
+    /** HTML الصفحة (يُستخدم أيضاً من LanShare.installHtml لـ OpsCenter). */
+    static String html() {
+        Context ctx = NetOpsApp.context();
         long size = -1;
         try {
-            size = new File(ctx.getApplicationInfo().sourceDir).length();
+            if (ctx != null) {
+                size = new File(ctx.getApplicationInfo().sourceDir).length();
+            }
         } catch (Throwable ignored) {
         }
         String sizeTxt = size > 0
                 ? String.format(Locale.US, "%.1f MB", size / 1048576.0) : "—";
+        return buildHtml(sizeTxt);
+    }
 
+    static void sendHtml(Context ctx, OutputStream os) throws Exception {
+        byte[] b = html().getBytes("UTF-8");
+        String head = "HTTP/1.1 200 OK\r\n" +
+                "Content-Type: text/html; charset=utf-8\r\n" +
+                "Content-Length: " + b.length + "\r\n" +
+                "Cache-Control: no-store\r\n" +
+                "Connection: close\r\n\r\n";
+        os.write(head.getBytes("UTF-8"));
+        os.write(b);
+        os.flush();
+    }
+
+    static String buildHtml(String sizeTxt) {
         String html =
                 "<!DOCTYPE html>\n" +
                 "<html dir=\"rtl\" lang=\"ar\"><head><meta charset=\"utf-8\">\n" +
@@ -165,15 +184,7 @@ public final class InstallPage {
                 "</div>\n" +
                 "</div></body></html>\n";
 
-        byte[] b = html.getBytes("UTF-8");
-        String head = "HTTP/1.1 200 OK\r\n" +
-                "Content-Type: text/html; charset=utf-8\r\n" +
-                "Content-Length: " + b.length + "\r\n" +
-                "Cache-Control: no-store\r\n" +
-                "Connection: close\r\n\r\n";
-        os.write(head.getBytes("UTF-8"));
-        os.write(b);
-        os.flush();
+        return html;
     }
 
     static void sendApk(Context ctx, OutputStream os) throws Exception {

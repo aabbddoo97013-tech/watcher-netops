@@ -7,3 +7,4 @@ __pycache__/
 watcher-src/Watcher/static/
 watcher-src/Watcher/Watcher/logs/
 watcher-src/Watcher/Watcher/data/
+netops.keystore
