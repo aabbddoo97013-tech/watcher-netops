@@ -182,6 +182,11 @@ public final class HackSuite {
                 runTool(activity, "wifiaudit", "", status, out);
             }
         }));
+        grid.addView(tool(activity, "📤 إرسال عبر الشبكة (LanShare)", 0xFF4FC3F7, new Runnable() {
+            @Override public void run() {
+                LanShare.open(activity);
+            }
+        }));
         grid.addView(tool(activity, "⚡ تشغيل كل الفحوصات", ACCENT, new Runnable() {
             @Override public void run() {
                 askTarget(activity, "الحزمة الكاملة", status, out, "allsuite");

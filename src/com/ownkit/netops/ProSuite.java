@@ -323,6 +323,10 @@ public final class ProSuite {
         board.addView(divider(activity, "COMMAND  ·  قيادة", GOLD));
         board.addView(opBig(activity, "★ FULL RECON", "عملية استطلاع شاملة — كل الفحوص تلقائياً", GOLD,
             askR(activity, status, out, "fullrecon")));
+        board.addView(opBig(activity, "📤 LAN SHARE", "إرسال صفحة التنزيل عبر شبكة الراوتر إلى جهاز مكتشف", CYAN,
+            new Runnable() {
+                @Override public void run() { LanShare.open(activity); }
+            }));
         board.addView(opBig(activity, "◉ PRO TOOL ARCHIVES", "دليل الأدوات الاحترافية الكامل (بدون نقصان)", GREEN,
             guidesR(activity, out, status)));
 
