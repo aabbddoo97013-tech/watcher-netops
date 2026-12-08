@@ -68,3 +68,7 @@ SHA256: `90f9b21d917f1d1930851ed15e33f6c2c0957a96fa21a75171f69703e153db27`
 - package com.ownkit.netox / versionCode 46 / 4.4.1
 - classes2 contains ONLY new classes (no DeviceOps/HackSuite/ProSuite/ScreenGrab defs)
 - SHA-256: `9670e21d7b08bdd5f851efd5cca0748943df72c0f59362f433cd7c0cc73433e2`
+
+## v4.5 Samsung
+- package com.ownkit.netox / versionCode 50 / 4.5
+- SHA-256: `43f58990e86bc02b7213d8bf358039a39cc7d8f1d7de464c56d7bcea8c875ae1`
