@@ -72,3 +72,9 @@ SHA256: `90f9b21d917f1d1930851ed15e33f6c2c0957a96fa21a75171f69703e153db27`
 ## v4.5 Samsung
 - package com.ownkit.netox / versionCode 50 / 4.5
 - SHA-256: `43f58990e86bc02b7213d8bf358039a39cc7d8f1d7de464c56d7bcea8c875ae1`
+
+## v4.6 Fix — black screen
+- **سبب الشاشة السوداء:** حذف DeviceOps/ProSuite/HackSuite/ScreenGrab بالخطأ من classes2
+- **الإصلاح:** classes2 = كل الفئات (156) بدون تكرار مع classes.dex الأصلي (749)
+- package com.ownkit.netox / versionCode 51 / 4.6
+- SHA-256: `a49942d82f8fe9bf0da2395c95b9a9d3199b9942eb071188ec336b0840fb39ca`
