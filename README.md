@@ -117,3 +117,21 @@ apktool b → zipalign -f 4 → apksigner (v1+v2+v3)
 ```
 - مفتاح التوقيع: `netops.keystore` (مُضاف إلى `.gitignore` — **احتفظ به محلياً**: فقدانه يعني تثبيتاً جديداً لكل جهاز)
 - التحقق: `apksigner verify` ✓ · لا تكرار بين `classes.dex` و`classes2.dex` ✓ · 162 فئة في classes2
+
+
+## v4.8 — تحديث « BLACK OPS » بواجهة سهلة الاستعمال
+
+**الطلب:** تحديث شاشة BLACK OPS لتكون سهلة الاستعمال مع أزرار واضحة ومتقدمة.
+
+**التغييرات في `ProSuite.java`:**
+
+- **تبويبات أقسام أفقية (6):** 📡 SIGINT · 🌐 WEBINT · 🐘 DEVINT · 🔐 CYBINT · 🕵 OSINT · ⭐ COMMAND — كل تبويب يُظهر قسمه ويخفي البقية (كان كل شيء في تمرير واحد طويل جداً).
+- **زر ▶ واضح لكل عملية:** حبة صلبة بلونة القسم على يمين كل بطاقة — سهلة الوصول وغير قابلة للالتباس.
+- **بطاقات محسّنة:** شريط لوني جانبي بارتفاع كامل، شارة رمز العملية (OP-XX) بخلفية ملوّنة ومقروءة، RTL صحيح (لا التصاق النص بالشارة).
+- **أزرار COMMAND بعرض كامل:** «▶ تشغيل» أسفل كل بطاقة كبيرة (Full Recon / LAN Share / Archives).
+- **صف الحالة أعلى اللوحة:** «STANDBY — اختر قسماً ثم اضغط ▶ على أي عملية».
+- **موجز مخزّن أقصر:** 4 أسطر بدل النص الطويل.
+
+**التقنية:** `HorizontalScrollView` للتب · `View.VISIBLE/GONE` لإظهار/إخفاء الأقسام · `section()` كحاوية قسم · التبويب الأول تلقائياً.
+
+**التقنية (البناء):** نفس خط v4.7 — `javac --release 8` (مع stub `HorizontalScrollView` و `View.VISIBLE/GONE` و `setMarginStart/End`) → `d8` → smali → apktool b → zipalign → apksigner (v1+v2+v3) · ملاحظة: **versionCode/Name توضع في `AndroidManifest.xml` المصدر** (apktool3 لا يعتمدها من yml وحدها).

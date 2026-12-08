@@ -12,6 +12,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -136,7 +137,7 @@ public final class ProSuite {
         // ── CLASSIFIED header ──
         LinearLayout head = new LinearLayout(activity);
         head.setOrientation(LinearLayout.VERTICAL);
-        head.setPadding(dp(activity, 18), dp(activity, 16), dp(activity, 18), dp(activity, 12));
+        head.setPadding(dp(activity, 18), dp(activity, 14), dp(activity, 18), dp(activity, 10));
         fill(activity, head, PANEL, 0);
 
         TextView stamp = new TextView(activity);
@@ -182,21 +183,22 @@ public final class ProSuite {
         // ── briefing stats ──
         LinearLayout stats = new LinearLayout(activity);
         stats.setOrientation(LinearLayout.HORIZONTAL);
-        stats.setPadding(dp(activity, 14), dp(activity, 14), dp(activity, 14), dp(activity, 4));
+        stats.setPadding(dp(activity, 14), dp(activity, 12), dp(activity, 14), dp(activity, 4));
         stats.addView(stat(activity, "42", "OPS LOADED", GOLD));
         stats.addView(stat(activity, "18", "LIVE FEEDS", GREEN));
         stats.addView(stat(activity, "100%", "REAL DATA", CYAN));
         col.addView(stats);
 
-        // ── status + intel feed ──
+        // ── status line ──
         final TextView status = new TextView(activity);
         status.setTextColor(GOLD_H);
         status.setTextSize(11.5f);
         status.setTypeface(Typeface.MONOSPACE);
-        status.setPadding(dp(activity, 16), dp(activity, 10), dp(activity, 16), dp(activity, 2));
-        status.setText("▸ STANDBY — اختر عملية من لوحة العمليات بالأسفل");
+        status.setPadding(dp(activity, 16), dp(activity, 8), dp(activity, 16), dp(activity, 2));
+        status.setText("▸ STANDBY — اختر قسماً ثم اضغط ▶ على أي عملية");
         col.addView(status);
 
+        // ── intel feed (مختصر) ──
         final TextView out = new TextView(activity);
         out.setTextColor(OUT);
         out.setTextSize(10.5f);
@@ -205,139 +207,203 @@ public final class ProSuite {
         out.setPadding(dp(activity, 14), dp(activity, 12), dp(activity, 14), dp(activity, 12));
         stroke(activity, out, LINE_H, BOX, 4f, 1.5f);
         out.setText(
-            "╔══════════════════════════════════════════╗\n" +
-            "║   SECURE INTEL FEED  ·  CHANNEL 0xA7     ║\n" +
-            "║   النتائج حيّة 100% — بيانات حقيقية      ║\n" +
-            "║   live sockets · public APIs · sensors    ║\n" +
-            "╚══════════════════════════════════════════╝\n");
+            "── SECURE INTEL FEED · CHANNEL 0xA7 ──\n" +
+            "النتائج الحيّة تظهر هنا — اختر عملية ▶\n");
 
         ScrollView feedScroll = new ScrollView(activity);
         feedScroll.addView(out);
-        LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(-1, 0, 1f);
-        flp.setMargins(dp(activity, 14), dp(activity, 6), dp(activity, 14), dp(activity, 8));
+        LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(-1, 0, 0.8f);
+        flp.setMargins(dp(activity, 14), dp(activity, 6), dp(activity, 14), dp(activity, 6));
         feedScroll.setLayoutParams(flp);
         col.addView(feedScroll);
 
-        // ── OPERATIONS BOARD ──
+        // ══════════════ تبويبات الأقسام ══════════════
+        final LinearLayout[] secs = new LinearLayout[6];
+        final TextView[] tabViews = new TextView[6];
+        final String[] tabLabels = {
+                "📡 SIGINT", "🌐 WEBINT", "📱 DEVINT", "🔐 CYBINT", "🕵 OSINT", "⭐ COMMAND"};
+        final int[] tabColors = {GOLD, AMBER, VIOLET, GREEN, CYAN, GOLD};
+
+        HorizontalScrollView tabsScroll = new HorizontalScrollView(activity);
+        tabsScroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout tabsRow = new LinearLayout(activity);
+        tabsRow.setOrientation(LinearLayout.HORIZONTAL);
+        tabsRow.setPadding(dp(activity, 12), dp(activity, 8), dp(activity, 12), dp(activity, 2));
+        for (int i = 0; i < 6; i++) {
+            final TextView t = new TextView(activity);
+            t.setText("  " + tabLabels[i] + "  ");
+            t.setTextSize(11f);
+            t.setTypeface(Typeface.DEFAULT_BOLD);
+            t.setTextColor(SUB);
+            GradientDrawable tg = new GradientDrawable();
+            tg.setCornerRadius(dp(activity, 15));
+            tg.setColor(PANEL);
+            tg.setStroke(dp(activity, 1), LINE_H);
+            t.setBackground(tg);
+            t.setPadding(dp(activity, 12), dp(activity, 7), dp(activity, 12), dp(activity, 7));
+            LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-2, -2);
+            tlp.setMarginEnd(dp(activity, 6));
+            t.setLayoutParams(tlp);
+            t.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    int sel = -1;
+                    for (int i = 0; i < 6; i++) if (tabViews[i] == v) sel = i;
+                    if (sel < 0) return;
+                    for (int i = 0; i < 6; i++) {
+                        secs[i].setVisibility(i == sel ? View.VISIBLE : View.GONE);
+                        GradientDrawable g = new GradientDrawable();
+                        g.setCornerRadius(dp(activity, 15));
+                        if (i == sel) {
+                            g.setColor(tabColors[i]);
+                            tabViews[i].setTextColor(0xFF050506);
+                        } else {
+                            g.setColor(PANEL);
+                            g.setStroke(dp(activity, 1), LINE_H);
+                            tabViews[i].setTextColor(SUB);
+                        }
+                        tabViews[i].setBackground(g);
+                    }
+                }
+            });
+            tabsRow.addView(t);
+            tabViews[i] = t;
+        }
+        tabsScroll.addView(tabsRow);
+        col.addView(tabsScroll);
+
+        // ══════════════ لوحة العمليات (مبوّبة) ══════════════
         ScrollView boardScroll = new ScrollView(activity);
         LinearLayout board = new LinearLayout(activity);
         board.setOrientation(LinearLayout.VERTICAL);
-        board.setPadding(dp(activity, 14), 0, dp(activity, 14), dp(activity, 20));
+        board.setPadding(dp(activity, 14), dp(activity, 4), dp(activity, 14), dp(activity, 20));
 
         // ── SIGINT ──
-        board.addView(divider(activity, "SIGINT  ·  إشارة وشبكة", GOLD));
-        board.addView(op(activity, "OP-01", "Port Scan + Banner", "فحص منافس واستخراج البانر", GOLD,
+        secs[0] = section(activity, "SIGINT  ·  إشارة وشبكة", GOLD);
+        secs[0].addView(op(activity, "OP-01", "Port Scan + Banner", "فحص منافس واستخراج البانر", GOLD,
             askR(activity, status, out, "ports")));
-        board.addView(op(activity, "OP-02", "DNS Intelligence", "سجلات A/MX/NS/TXT/CAA عبر DoH", CYAN,
+        secs[0].addView(op(activity, "OP-02", "DNS Intelligence", "سجلات A/MX/NS/TXT/CAA عبر DoH", CYAN,
             askR(activity, status, out, "dns")));
-        board.addView(op(activity, "OP-03", "Route Trace + Ping", "مسار الاتصال وزمن الاستجابة", CYAN,
+        secs[0].addView(op(activity, "OP-03", "Route Trace + Ping", "مسار الاتصال وزمن الاستجابة", CYAN,
             askR(activity, status, out, "trace")));
-        board.addView(op(activity, "OP-04", "Subdomain Harvest", "شهادات CT من crt.sh", GOLD,
+        secs[0].addView(op(activity, "OP-04", "Subdomain Harvest", "شهادات CT من crt.sh", GOLD,
             askR(activity, status, out, "subdomains")));
-        board.addView(op(activity, "OP-05", "Shodan InternetDB", "منافس وخدمات مكشوفة عالمياً", VIOLET,
+        secs[0].addView(op(activity, "OP-05", "Shodan InternetDB", "منافس وخدمات مكشوفة عالمياً", VIOLET,
             askR(activity, status, out, "shodan")));
-        board.addView(op(activity, "OP-06", "Geo + RDAP Whois", "ملكية النطاق والسجل الجغرافي", CYAN,
+        secs[0].addView(op(activity, "OP-06", "Geo + RDAP Whois", "ملكية النطاق والسجل الجغرافي", CYAN,
             askR(activity, status, out, "geo")));
-        board.addView(op(activity, "OP-07", "CVE Intel (NVD)", "ثغرات معروفة حيّة من NVD", RED,
+        secs[0].addView(op(activity, "OP-07", "CVE Intel (NVD)", "ثغرات معروفة حيّة من NVD", RED,
             askR(activity, status, out, "cve")));
-        board.addView(op(activity, "OP-08", "Wayback Archive", "أرشيف الصفحات التاريخية", SUB,
+        secs[0].addView(op(activity, "OP-08", "Wayback Archive", "أرشيف الصفحات التاريخية", SUB,
             askR(activity, status, out, "wayback")));
-        board.addView(op(activity, "OP-09", "Local Grid Scan", "واجهاتك ومنافس الشبكة المحلية", GOLD,
+        secs[0].addView(op(activity, "OP-09", "Local Grid Scan", "واجهاتك ومنافس الشبكة المحلية", GOLD,
             runR(activity, status, out, "localnet")));
 
         // ── WEBINT ──
-        board.addView(divider(activity, "WEBINT  ·  اختراق الويب", AMBER));
-        board.addView(op(activity, "OP-10", "Content Discovery", "كشف المسارات المخفية (ffuf-class)", AMBER,
+        secs[1] = section(activity, "WEBINT  ·  اختراق الويب", AMBER);
+        secs[1].addView(op(activity, "OP-10", "Content Discovery", "كشف المسارات المخفية (ffuf-class)", AMBER,
             askR(activity, status, out, "dirbrute")));
-        board.addView(op(activity, "OP-11", "Server Audit", "فحص خادم شامل (Nikto-class)", AMBER,
+        secs[1].addView(op(activity, "OP-11", "Server Audit", "فحص خادم شامل (Nikto-class)", AMBER,
             askR(activity, status, out, "nikto")));
-        board.addView(op(activity, "OP-12", "Template Exploit Scan", "قوالب ثغرات (Nuclei-class)", RED,
+        secs[1].addView(op(activity, "OP-12", "Template Exploit Scan", "قوالب ثغرات (Nuclei-class)", RED,
             askR(activity, status, out, "nuclei")));
-        board.addView(op(activity, "OP-13", "Header + Tech Print", "بصمة الخادم والتقنيات", CYAN,
+        secs[1].addView(op(activity, "OP-13", "Header + Tech Print", "بصمة الخادم والتقنيات", CYAN,
             askR(activity, status, out, "headers")));
-        board.addView(op(activity, "OP-14", "TLS Certificate", "شهادة الأمان والصلاحية", GREEN,
+        secs[1].addView(op(activity, "OP-14", "TLS Certificate", "شهادة الأمان والصلاحية", GREEN,
             askR(activity, status, out, "tls")));
-        board.addView(op(activity, "OP-15", "Admin Panel Hunter", "صيد لوحات الإدارة", VIOLET,
+        secs[1].addView(op(activity, "OP-15", "Admin Panel Hunter", "صيد لوحات الإدارة", VIOLET,
             askR(activity, status, out, "admin")));
-        board.addView(op(activity, "OP-16", "Sensitive Files", "ملفات .git / .env / نسخ احتياطية", RED,
+        secs[1].addView(op(activity, "OP-16", "Sensitive Files", "ملفات .git / .env / نسخ احتياطية", RED,
             askR(activity, status, out, "sfiles")));
-        board.addView(op(activity, "OP-17", "SQL Injection Detect", "كشف أخطاء SQL (بدون استخراج)", 0xFFFFB74D,
+        secs[1].addView(op(activity, "OP-17", "SQL Injection Detect", "كشف أخطاء SQL (بدون استخراج)", 0xFFFFB74D,
             askR(activity, status, out, "sqli")));
-        board.addView(op(activity, "OP-18", "XSS Reflection", "كشف انعكاس XSS", RED,
+        secs[1].addView(op(activity, "OP-18", "XSS Reflection", "كشف انعكاس XSS", RED,
             askR(activity, status, out, "xss")));
-        board.addView(op(activity, "OP-19", "Redirect / CORS / CRLF", "تهيئات خاطئة حرجة", AMBER,
+        secs[1].addView(op(activity, "OP-19", "Redirect / CORS / CRLF", "تهيئات خاطئة حرجة", AMBER,
             askR(activity, status, out, "miscweb")));
-        board.addView(op(activity, "OP-20", "WordPress Audit", "مستخدمين وإضافات وثغرات", GREEN,
+        secs[1].addView(op(activity, "OP-20", "WordPress Audit", "مستخدمين وإضافات وثغرات", GREEN,
             askR(activity, status, out, "wpscan")));
-        board.addView(op(activity, "OP-21", "robots / security.txt", "ملفات إرشاد وسياسة أمن", SUB,
+        secs[1].addView(op(activity, "OP-21", "robots / security.txt", "ملفات إرشاد وسياسة أمن", SUB,
             askR(activity, status, out, "robots")));
-        board.addView(op(activity, "OP-22", "Default Credentials", "تسجيل دخول افتراضي", RED,
+        secs[1].addView(op(activity, "OP-22", "Default Credentials", "تسجيل دخول افتراضي", RED,
             askR(activity, status, out, "defcreds")));
-        board.addView(op(activity, "OP-23", "HTTP Repeater", "إرسال وتحليل طلبات يدوياً", 0xFF4ECDC4,
+        secs[1].addView(op(activity, "OP-23", "HTTP Repeater", "إرسال وتحليل طلبات يدوياً", CYAN,
             repeaterR(activity, status, out)));
 
         // ── DEVINT ──
-        board.addView(divider(activity, "DEVINT  ·  جهاز وإشارة", VIOLET));
-        board.addView(op(activity, "OP-24", "WiFi Sweep", "مسح شبكات لاسلكية حيّ", VIOLET,
+        secs[2] = section(activity, "DEVINT  ·  جهاز وإشارة", VIOLET);
+        secs[2].addView(op(activity, "OP-24", "WiFi Sweep", "مسح شبكات لاسلكية حيّ", VIOLET,
             runR(activity, status, out, "wifiscan")));
-        board.addView(op(activity, "OP-25", "WiFi Security Audit", "تحليل أمان الشبكة الحالية", AMBER,
+        secs[2].addView(op(activity, "OP-25", "WiFi Security Audit", "تحليل أمان الشبكة الحالية", AMBER,
             runR(activity, status, out, "wifiaudit")));
-        board.addView(op(activity, "OP-26", "BLE Scanner", "كشف أجهزة بلوتوث منخفض الطاقة", CYAN,
+        secs[2].addView(op(activity, "OP-26", "BLE Scanner", "كشف أجهزة بلوتوث منخفض الطاقة", CYAN,
             runR(activity, status, out, "blescan")));
-        board.addView(op(activity, "OP-27", "Device Fingerprint", "بصمة الجهاز والعتاد", GOLD,
+        secs[2].addView(op(activity, "OP-27", "Device Fingerprint", "بصمة الجهاز والعتاد", GOLD,
             runR(activity, status, out, "device")));
-        board.addView(op(activity, "OP-28", "Apps Inventory", "جرد التطبيقات المثبّتة", SUB,
+        secs[2].addView(op(activity, "OP-28", "Apps Inventory", "جرد التطبيقات المثبّتة", SUB,
             runR(activity, status, out, "apps")));
-        board.addView(op(activity, "OP-29", "Network Interfaces", "واجهات الشبكة والمسارات", CYAN,
+        secs[2].addView(op(activity, "OP-29", "Network Interfaces", "واجهات الشبكة والمسارات", CYAN,
             runR(activity, status, out, "ifaces")));
 
         // ── CYBINT ──
-        board.addView(divider(activity, "CYBINT  ·  تشفير وتجزيئ", GREEN));
-        board.addView(op(activity, "OP-30", "Hash Intel", "تحديد / حساب / كسر التجزئات", VIOLET,
+        secs[3] = section(activity, "CYBINT  ·  تشفير وتجزيئ", GREEN);
+        secs[3].addView(op(activity, "OP-30", "Hash Intel", "تحديد / حساب / كسر التجزئات", VIOLET,
             hashR(activity, status, out)));
-        board.addView(op(activity, "OP-31", "Hash Calculator", "MD5 / SHA / CRC32 / HMAC", GOLD,
+        secs[3].addView(op(activity, "OP-31", "Hash Calculator", "MD5 / SHA / CRC32 / HMAC", GOLD,
             askR(activity, status, out, "hashcalc")));
-        board.addView(op(activity, "OP-32", "Hash Crack", "كسر بقوائم وقواعد مدمجة", RED,
+        secs[3].addView(op(activity, "OP-32", "Hash Crack", "كسر بقوائم وقواعد مدمجة", RED,
             askR(activity, status, out, "hashcrack")));
-        board.addView(op(activity, "OP-33", "Password Forge", "توليد وقياس قوة كلمات المرور", GREEN,
+        secs[3].addView(op(activity, "OP-33", "Password Forge", "توليد وقياس قوة كلمات المرور", GREEN,
             askR(activity, status, out, "password")));
-        board.addView(op(activity, "OP-34", "Codec Bay", "B64 · URL · HEX · ROT13 · HTML", CYAN,
+        secs[3].addView(op(activity, "OP-34", "Codec Bay", "B64 · URL · HEX · ROT13 · HTML", CYAN,
             askR(activity, status, out, "codec")));
-        board.addView(op(activity, "OP-35", "AES / HMAC / JWT", "تشفير وتوقيع وتحليل JWT", AMBER,
+        secs[3].addView(op(activity, "OP-35", "AES / HMAC / JWT", "تشفير وتوقيع وتحليل JWT", AMBER,
             askR(activity, status, out, "aestool")));
-        board.addView(op(activity, "OP-36", "Pwned Password Check", "فحص HIBP k-anonymity", RED,
+        secs[3].addView(op(activity, "OP-36", "Pwned Password Check", "فحص HIBP k-anonymity", RED,
             askR(activity, status, out, "hibp")));
 
         // ── OSINT ──
-        board.addView(divider(activity, "OSINT  ·  استخبارات مفتوحة", CYAN));
-        board.addView(op(activity, "OP-37", "Email Trace", "النطاق + MX + بصمة gravatar", CYAN,
+        secs[4] = section(activity, "OSINT  ·  استخبارات مفتوحة", CYAN);
+        secs[4].addView(op(activity, "OP-37", "Email Trace", "النطاق + MX + بصمة gravatar", CYAN,
             askR(activity, status, out, "email")));
-        board.addView(op(activity, "OP-38", "Username Hunter", "تتبّع اسم المستخدم على مواقع", GOLD,
+        secs[4].addView(op(activity, "OP-38", "Username Hunter", "تتبّع اسم المستخدم على مواقع", GOLD,
             askR(activity, status, out, "username")));
-        board.addView(op(activity, "OP-39", "Phone Intel", "تحديد الدولة والصيغة", AMBER,
+        secs[4].addView(op(activity, "OP-39", "Phone Intel", "تحديد الدولة والصيغة", AMBER,
             askR(activity, status, out, "phone")));
-        board.addView(op(activity, "OP-40", "Dork Constructor", "محركات بحث وGitHub dorks", SUB,
+        secs[4].addView(op(activity, "OP-40", "Dork Constructor", "محركات بحث وGitHub dorks", SUB,
             askR(activity, status, out, "dork")));
 
         // ── COMMAND ──
-        board.addView(divider(activity, "COMMAND  ·  قيادة", GOLD));
-        board.addView(opBig(activity, "★ FULL RECON", "عملية استطلاع شاملة — كل الفحوص تلقائياً", GOLD,
+        secs[5] = section(activity, "COMMAND  ·  قيادة", GOLD);
+        secs[5].addView(opBig(activity, "★ FULL RECON", "عملية استطلاع شاملة — كل الفحوص تلقائياً", GOLD,
             askR(activity, status, out, "fullrecon")));
-        board.addView(opBig(activity, "📤 LAN SHARE", "إرسال صفحة التنزيل عبر شبكة الراوتر إلى جهاز مكتشف", CYAN,
+        secs[5].addView(opBig(activity, "📤 LAN SHARE", "إرسال صفحة التنزيل عبر شبكة الراوتر إلى جهاز مكتشف", CYAN,
             new Runnable() {
                 @Override public void run() { LanShare.open(activity); }
             }));
-        board.addView(opBig(activity, "◉ PRO TOOL ARCHIVES", "دليل الأدوات الاحترافية الكامل (بدون نقصان)", GREEN,
+        secs[5].addView(opBig(activity, "◉ PRO TOOL ARCHIVES", "دليل الأدوات الاحترافية الكامل (بدون نقصان)", GREEN,
             guidesR(activity, out, status)));
 
+        for (int i = 0; i < 6; i++) board.addView(secs[i]);
         boardScroll.addView(board);
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-1, 0, 1.6f);
         col.addView(boardScroll, blp);
+
+        // التبويب الأول مفعّل افتراضياً
+        tabViews[0].performClick();
 
         new AlertDialog.Builder(activity)
                 .setView(col)
                 .setNegativeButton("✕ إغلاق القناة", null)
                 .show();
+    }
+
+    /** حاوية قسم: فاصلعنوان + عملياته — تُظهر/تُخفى بالتبويب. */
+    static LinearLayout section(Activity a, String title, int color, View... ops) {
+        LinearLayout sec = new LinearLayout(a);
+        sec.setOrientation(LinearLayout.VERTICAL);
+        sec.addView(divider(a, title, color));
+        for (View v : ops) sec.addView(v);
+        return sec;
     }
 
     // ── components ──────────────────────────────────────────────────
@@ -418,13 +484,14 @@ public final class ProSuite {
         LinearLayout card = new LinearLayout(a);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(dp(a, 12), dp(a, 11), dp(a, 12), dp(a, 11));
-        stroke(a, card, LINE_H, PANEL, 6f, 1.5f);
+        card.setPadding(dp(a, 12), dp(a, 10), dp(a, 12), dp(a, 10));
+        stroke(a, card, LINE_H, PANEL, 12f, 1.5f);
+        card.setClickable(true);
 
-        // left accent bar
+        // شريط لوني جانبي (يظهر بالكامل)
         View bar = new View(a);
         fill(a, bar, accent, 2f);
-        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(dp(a, 3), -2);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(dp(a, 4), 0, 1f);
         blp.rightMargin = dp(a, 12);
         bar.setLayoutParams(blp);
         card.addView(bar);
@@ -437,18 +504,30 @@ public final class ProSuite {
         LinearLayout top = new LinearLayout(a);
         top.setOrientation(LinearLayout.HORIZONTAL);
         top.setGravity(Gravity.CENTER_VERTICAL);
+
+        // شارة رمز العملية — واضحة ومقروءة
         TextView codeT = new TextView(a);
-        codeT.setText(code);
-        codeT.setTextSize(8.5f);
+        codeT.setText(" " + code + " ");
+        codeT.setTextSize(9.5f);
         codeT.setTypeface(Typeface.DEFAULT_BOLD);
         codeT.setTextColor(accent);
         codeT.setLetterSpacing(0.08f);
+        GradientDrawable badgeBg = new GradientDrawable();
+        badgeBg.setCornerRadius(dp(a, 6));
+        badgeBg.setColor(0x33000000 | (accent & 0xFFFFFF));
+        codeT.setBackground(badgeBg);
+        codeT.setPadding(dp(a, 7), dp(a, 3), dp(a, 7), dp(a, 3));
         top.addView(codeT);
+
+        // العنوان — بمسافة صحيحة عن الشارة (RTL آمن)
         TextView titleT = new TextView(a);
-        titleT.setText("  " + title);
-        titleT.setTextSize(13f);
+        titleT.setText(title);
+        titleT.setTextSize(13.5f);
         titleT.setTypeface(Typeface.DEFAULT_BOLD);
         titleT.setTextColor(TEXT);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-2, -2);
+        tlp.setMarginStart(dp(a, 8));
+        titleT.setLayoutParams(tlp);
         top.addView(titleT);
         mid.addView(top);
 
@@ -456,17 +535,25 @@ public final class ProSuite {
         subT.setText(sub);
         subT.setTextSize(10f);
         subT.setTextColor(SUB);
-        subT.setPadding(0, dp(a, 2), 0, 0);
+        subT.setPadding(0, dp(a, 3), 0, 0);
         mid.addView(subT);
         card.addView(mid);
 
-        // run badge
+        // زر التشغيل — حبة صلبة بلونة المميّز (واضحة جداً)
         TextView run = new TextView(a);
         run.setText("▶");
         run.setTextSize(14f);
         run.setTypeface(Typeface.DEFAULT_BOLD);
-        run.setTextColor(accent);
-        run.setPadding(dp(a, 10), dp(a, 4), dp(a, 4), dp(a, 4));
+        run.setTextColor(0xFF050506);
+        GradientDrawable rg = new GradientDrawable();
+        rg.setCornerRadius(dp(a, 9));
+        rg.setColor(accent);
+        run.setBackground(rg);
+        run.setGravity(Gravity.CENTER);
+        run.setPadding(dp(a, 13), dp(a, 8), dp(a, 13), dp(a, 8));
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-2, -2);
+        rlp.setMarginStart(dp(a, 8));
+        run.setLayoutParams(rlp);
         card.addView(run);
 
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
@@ -476,16 +563,14 @@ public final class ProSuite {
         card.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { r.run(); }
         });
-        card.setClickable(true);
-        card.setFocusable(true);
         return card;
     }
 
     static View opBig(Activity a, String title, String sub, int accent, final Runnable r) {
         LinearLayout card = new LinearLayout(a);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(a, 16), dp(a, 16), dp(a, 16), dp(a, 16));
-        stroke(a, card, accent, PANEL2, 8f, 2f);
+        card.setPadding(dp(a, 16), dp(a, 14), dp(a, 16), dp(a, 14));
+        stroke(a, card, accent, PANEL2, 12f, 2f);
 
         TextView t = new TextView(a);
         t.setText(title);
@@ -499,16 +584,25 @@ public final class ProSuite {
         s.setText(sub);
         s.setTextSize(11f);
         s.setTextColor(TEXT);
-        s.setPadding(0, dp(a, 6), 0, 0);
+        s.setPadding(0, dp(a, 5), 0, 0);
         card.addView(s);
 
-        TextView hint = new TextView(a);
-        hint.setText("  اضغط للتنفيذ  ▶  ");
-        hint.setTextSize(9.5f);
-        hint.setTypeface(Typeface.MONOSPACE);
-        hint.setTextColor(DIM);
-        hint.setPadding(0, dp(a, 8), 0, 0);
-        card.addView(hint);
+        // زر واضح بعرض كامل
+        TextView btn = new TextView(a);
+        btn.setText("▶  تشغيل");
+        btn.setTextSize(12.5f);
+        btn.setTypeface(Typeface.DEFAULT_BOLD);
+        btn.setTextColor(0xFF050506);
+        GradientDrawable g = new GradientDrawable();
+        g.setCornerRadius(dp(a, 10));
+        g.setColor(accent);
+        btn.setBackground(g);
+        btn.setGravity(Gravity.CENTER);
+        btn.setPadding(0, dp(a, 10), 0, dp(a, 10));
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-1, -2);
+        blp.topMargin = dp(a, 10);
+        btn.setLayoutParams(blp);
+        card.addView(btn);
 
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.topMargin = dp(a, 10);
@@ -517,7 +611,6 @@ public final class ProSuite {
         card.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { r.run(); }
         });
-        card.setClickable(true);
         return card;
     }
 
